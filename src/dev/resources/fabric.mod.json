@@ -1,0 +1,10 @@
+{
+	"schemaVersion": 1,
+	"id": "cadencia-dev",
+	"version": "1",
+	"name": "Cadencia dev tools",
+	"environment": "client",
+	"entrypoints": {"client": ["dev.cadencia.dev.Diagnostics"]},
+	"mixins": [],
+	"depends": {"cadencia": "*"}
+}

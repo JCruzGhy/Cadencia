@@ -1,0 +1,199 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+	// The rules of .claude/rules/code.md that can be checked: config/checkstyle/checkstyle.xml. Part of the build.
+	id 'checkstyle'
+}
+
+base {
+	archivesName = project.archives_base_name
+}
+
+sourceSets {
+	// Development checks. Only the development client and the tests have it.
+	dev {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath
+	}
+	// What the build itself runs. Not in the jar.
+	tools {
+		compileClasspath += main.compileClasspath
+		runtimeClasspath += main.runtimeClasspath
+	}
+}
+
+loom {
+	mods {
+		"cadencia" {
+			sourceSet sourceSets.main
+		}
+		"cadencia-dev" {
+			sourceSet sourceSets.dev
+		}
+	}
+
+	runs {
+		// Cadencia is a client mod; a dedicated server run is not useful.
+		remove server
+
+		client {
+			source sourceSets.dev
+			if (project.hasProperty("profile")) {
+				vmArg "-Dcadencia.profile=true"
+			}
+			runDir "run/automated"
+			if (project.hasProperty("trial")) {
+				def name = project.property("trial")
+				if (!(name ==~ /[A-Za-z0-9_-]+/)) {
+					throw new GradleException("Use a new alphanumeric trial name")
+				}
+				vmArg "-Dcouchcraft.devWorld=Cadencia-$name"
+				vmArg "-Dcouchcraft.devSuite=performance"
+				programArgs "--width", "3840", "--height", "2160"
+			}
+		}
+	}
+}
+
+repositories {
+	// Sodium and Iris, for the compat work in the 26.4.1 port. Only used with -PwithIris.
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+}
+
+configurations {
+	// Only the compatTest task runs with them installed.
+	compatMods
+}
+
+// Extra mods in the compatibility tests.
+def supportedMods = [
+	"maven.modrinth:sodium:${project.sodium_version}",
+	"maven.modrinth:iris:${project.iris_version}",
+	"maven.modrinth:fabric-api:${project.fabric_api_version}",
+]
+
+// Use Couchcraft's already compiled harness without adding it to the published mod.
+if (project.hasProperty("trial")) {
+	def harness = tasks.register("couchHarness", Jar) {
+		from "../Couchcraft/build/classes/java/dev", "../Couchcraft/build/resources/dev"
+		destinationDirectory = layout.buildDirectory.dir("harness")
+		archiveFileName = "couchcraft-dev.jar"
+	}
+	dependencies {
+		devRuntimeOnly files(harness, project.property("couchJar"))
+		file("config/mods/content.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }
+			.findAll().each { devRuntimeOnly "maven.modrinth:$it" }
+	}
+	def save = file("run/automated/saves/Cadencia-${project.property('trial')}")
+	tasks.named("runClient") {
+		doFirst {
+			if (save.exists()) {
+				throw new GradleException("Use a new trial name")
+			}
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
+	// ./gradlew runClient -PwithSodium -> Sodium alone.
+	if (project.hasProperty("withIris") || project.hasProperty("withSodium")) {
+		runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
+	}
+	if (project.hasProperty("withIris")) {
+		runtimeOnly "maven.modrinth:iris:${project.iris_version}"
+	}
+	// Runs the tests inside Fabric Loader, with Cadencia's mixins applied to the game classes.
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter-params:${project.junit_version}"
+	testImplementation sourceSets.dev.output
+	testImplementation sourceSets.tools.output
+
+	supportedMods.each { compatMods it }
+	if (project.hasProperty("couchJar")) {
+		if (!file(project.property("couchJar")).isFile()) {
+			throw new GradleException("Missing Couchcraft jar")
+		}
+		compatMods files(project.property("couchJar"))
+	}
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = "UTF-8"
+}
+
+checkstyle {
+	toolVersion = project.checkstyle_version
+	maxWarnings = 0
+}
+
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	from("LICENSE")
+}
+
+// Fabric Loader unpacks the mods it finds into the game directory, so the tests get one of their own. One for each task: they can
+// run at the same time, and Fabric Loader fails if another one creates its folders first.
+tasks.withType(Test).configureEach {
+	def testGameDir = layout.buildDirectory.dir("test-game/$name").get().asFile
+	workingDir = testGameDir
+	doFirst { workingDir.mkdirs() }
+	testLogging {
+		events "failed", "skipped"
+		exceptionFormat = "full"
+	}
+}
+
+test {
+	useJUnitPlatform { excludeTags "compat" }
+}
+
+// ./gradlew compatTest -> the mixins again, now with Sodium, Iris and the other supported mods installed.
+tasks.register("compatTest", Test) {
+	description = "Applies every mixin with Sodium, Iris and Fabric API."
+	group = "verification"
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath + configurations.compatMods
+	systemProperty "cadencia.expectCouch", project.hasProperty("couchJar")
+	// The classes and resources of each mod go together. Loom tells Fabric Loader so for its own test task only.
+	systemProperty "fabric.classPathGroups", [sourceSets.main, sourceSets.dev]
+		.collect { it.output.files.join(File.pathSeparator) }
+		.join(File.pathSeparator * 2)
+	useJUnitPlatform { includeTags "mixins", "compat" }
+}
+
+check.dependsOn "compatTest"
+
+tasks.register("verifyTrial", JavaExec) {
+	classpath = sourceSets.tools.runtimeClasspath
+	mainClass = "dev.cadencia.tools.TrialLog"
+	args file("run/automated/logs/latest.log"), project.hasProperty("profile")
+	mustRunAfter "runClient"
+}

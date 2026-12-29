@@ -1,0 +1,21 @@
+<h1 align="center">Cadencia</h1>
+
+<p align="center"><strong>Measure client frame time across one or more Minecraft views.</strong></p>
+<p align="center">Minecraft Java 26.4.1 · Fabric Loader 0.20.1+ · Java 25 · <a href="LICENSE">MIT</a></p>
+
+<p align="center"><a href="#setup">Setup</a> · <a href="#how-it-works">How it works</a> · <a href="#build-from-source">Build</a> · <a href="docs/PLAN.md">Plan (ES)</a></p>
+
+## Setup
+
+Install the regular Cadencia jar in a Fabric client. Use one version at a time. No server install or Fabric API required.
+Enable diagnostics with the JVM argument `-Dcadencia.profile=true`. Runs without Couchcraft, Sodium, Iris or Radiante.
+
+## How it works
+
+The profiler follows each GameRenderer through extraction and drawing. See [settings](docs/AJUSTES.md) for units and nested stages.
+Only the render thread reads game state. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
+
+## Build from source
+
+Run `./gradlew.bat build` on Java 25. The mod is in `build/libs/`. See [development](CLAUDE.md) for the isolated Couchcraft trial.
+Build scaffolding, style rules and mixin tests adapted from Couchcraft under the MIT license. No remote or automatic publishing required.

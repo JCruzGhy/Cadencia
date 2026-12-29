@@ -1,0 +1,11 @@
+{
+	"schemaVersion": 1,
+	"id": "cadencia",
+	"version": "${version}",
+	"name": "Cadencia",
+	"description": "Client frame profiling and render preparation for single and split-screen play.",
+	"license": "MIT",
+	"environment": "client",
+	"mixins": ["cadencia.mixins.json"],
+	"depends": {"fabricloader": ">=0.20.1", "minecraft": "26.4.1", "java": ">=25"}
+}
