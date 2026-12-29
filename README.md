@@ -12,6 +12,7 @@ Enable diagnostics with the JVM argument `-Dcadencia.profile=true`. Runs without
 
 ## How it works
 
+Cadencia reuses renderer iterables and skips redundant sorting for already ordered translucent batches. Disable both with `-Dcadencia.disableReuse=true`.
 The profiler follows each GameRenderer through extraction and drawing. See [settings](docs/AJUSTES.md) for units and nested stages.
 Only the render thread reads game state. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
 

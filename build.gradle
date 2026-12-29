@@ -40,6 +40,9 @@ loom {
 			if (project.hasProperty("profile")) {
 				vmArg "-Dcadencia.profile=true"
 			}
+			if (project.hasProperty("disableReuse")) {
+				vmArg "-Dcadencia.disableReuse=true"
+			}
 			runDir "run/automated"
 			if (project.hasProperty("trial")) {
 				def name = project.property("trial")
@@ -55,7 +58,7 @@ loom {
 }
 
 repositories {
-	// Sodium and Iris, for the compat work in the 26.4.1 port. Only used with -PwithIris.
+	// Sodium and Iris, for the compat work in the 26.4.1 port. Used by the trials and compatTest.
 	exclusiveContent {
 		forRepository {
 			maven {

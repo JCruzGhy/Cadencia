@@ -5,6 +5,7 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | Argumento | Por defecto | Para qué sirve |
 | --- | --- | --- |
 | `-Dcadencia.profile=true` | Apagado | Escribe los tiempos en `logs/latest.log` |
+| `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido y ordenación originales para comparar |
 
 ## Leer el registro
 
@@ -22,3 +23,5 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | PRESENT | Llamada a presentar la superficie |
 
 Los tiempos anidados ya están incluidos en sus padres. La composición y el resto de llamadas también cuentan en FRAME. Las ventanas pueden cruzar escenas. Para compararlas usa las líneas PERF de la partida. El perfil tiene coste propio.
+
+`REUSE` cuenta los lotes transparentes que ya estaban ordenados y cuántos índices reutilizaron en la ventana. No mide tiempo ahorrado.

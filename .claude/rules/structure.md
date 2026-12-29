@@ -11,6 +11,7 @@
 
 ## Packages of the mod (`dev.cadencia`)
 
+- `render` contains reusable index sequences without any camera or world data.
 - `profile` counts frames, views and their phases.
 - `mixin` hooks into Minecraft. Use `compat/<mod id>` for optional integrations.
 

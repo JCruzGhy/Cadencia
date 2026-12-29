@@ -12,22 +12,31 @@ public final class Frames {
 	public static final boolean ENABLED = Boolean.getBoolean("cadencia.profile");
 	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final ThreadMXBean CPU = ManagementFactory.getThreadMXBean();
+	private static final Stage[] STAGES = Stage.values();
 	private static final int CAPACITY = 4096;
 	private static final long[] INTERVALS = new long[CAPACITY];
 	private static final Object[] VIEWS = new Object[4];
-	private static final long[][] TOTALS = new long[5][Stage.values().length];
-	private static final long[][] CURRENT = new long[5][Stage.values().length];
+	private static final long[][] TOTALS = new long[5][STAGES.length];
+	private static final long[][] CURRENT = new long[5][STAGES.length];
 	private static long previous;
 	private static long cpuStart;
 	private static long elapsed;
 	private static long cpu;
 	private static int count;
 	private static int views;
+	private static long orderedBatches;
+	private static long orderedIndices;
+
 	private static int active;
 	private static boolean inFrame;
 	private static int depth;
 
 	private Frames() {
+	}
+
+	public static void reused(final int size) {
+		orderedBatches++;
+		orderedIndices += size;
 	}
 
 	public static void begin() {
@@ -127,6 +136,8 @@ public final class Frames {
 
 	private static void resetTotals() {
 		count = 0;
+		orderedBatches = 0;
+		orderedIndices = 0;
 		elapsed = 0;
 		cpu = 0;
 		for (long[] values : TOTALS) {
@@ -136,13 +147,14 @@ public final class Frames {
 
 	private static void report() {
 		Arrays.sort(INTERVALS, 0, count);
+		LOGGER.info("[Cadencia] REUSE batches={} indices={}", orderedBatches, orderedIndices);
 		LOGGER.info("[Cadencia] FRAME n={} views={} fps={} p50us={} p95us={} p99us={} maxUs={} cpuUs={}",
 			count, views, Math.round(1e9 * count / elapsed), percentile(INTERVALS, count, 50) / 1000,
 			percentile(INTERVALS, count, 95) / 1000, percentile(INTERVALS, count, 99) / 1000,
 			INTERVALS[count - 1] / 1000, cpuStart < 0 ? -1 : cpu / count / 1000);
 		for (int i = 0; i <= views; i++) {
 			StringBuilder line = new StringBuilder();
-			for (Stage stage : Stage.values()) {
+			for (Stage stage : STAGES) {
 				line.append(' ').append(stage).append('=').append(TOTALS[i][stage.ordinal()] / count / 1000);
 			}
 
