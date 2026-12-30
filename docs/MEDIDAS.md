@@ -148,3 +148,21 @@ Galería con el tiempo parado: ocho objetos a ocho distancias, de 2,5 a 34 bloqu
 - Con escalones de 1/32 de bloque en las sombras eran unos 1440: se movía el borde de la sombra que cada objeto se hace a sí mismo. Por eso son de 1/64.
 - La primera versión dejaba a puntos el sedal de la caña y la cuerda del arco. Está arreglado, y hay pruebas para que no vuelva.
 - Entre dos turnos el juego mueve todo lo que no es terreno una fracción de píxel, también a los jugadores. Por eso solo se comparan las fotos del mismo turno.
+
+## Los experimentos de la 0.4.0
+
+30 de diciembre de 2026. Dos jugadores a 4K con los mods principales. Primera vez que se jugaban encendidos, para decidir si se quedaban. **No ganan nada, y se quitaron.**
+
+**Ordenar transparencias en otro hilo.** En las diez escenas y entre criaturas no se activó ni una vez. En una hecha a su medida, con 384 cristales flotando, el resultado llegó a tiempo en 3 lotes de 3356: el juego lo pide antes de que dé tiempo.
+
+**Adelantar partículas.** Se activa poco: entre criaturas, como mucho en uno de cada cinco lotes. En una nube hecha a su medida, con unas 4400 partículas adelantadas por fotograma:
+
+| Media por fotograma | Sin | Con |
+| --- | ---: | ---: |
+| Dibujar las dos vistas, con perfil. Dos pasadas sin y tres con | 4,76 ms | 4,74 ms |
+| Preparar | 1,35 | 1,30 |
+| FPS sin perfil, tres pasadas de cada | 84,8 | 85,6 |
+
+Son dos centésimas, menos de lo que cambian dos pasadas iguales. Aquí la gráfica está al 99 %, así que lo que cuenta es el tiempo de dibujar, no los FPS.
+
+**Y puede que hagan daño.** En la escena de los cristales, 84,4 FPS sin ellos y 81,3 con ellos. En tres de las siete pasadas con ellos hubo un parón de unos 0,3 segundos, y en ninguna de las seis sin ellos. No se buscó la causa.

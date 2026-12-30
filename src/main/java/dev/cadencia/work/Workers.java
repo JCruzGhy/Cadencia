@@ -1,12 +1,10 @@
 package dev.cadencia.work;
 
 import java.util.concurrent.ArrayBlockingQueue;
-import java.util.concurrent.Future;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-import java.util.function.Function;
 import org.jspecify.annotations.Nullable;
 
 /** One budget across all views. Never block the producer for a free queue slot. */
@@ -25,41 +23,6 @@ public final class Workers implements AutoCloseable {
 		);
 		if (this.executor != null) {
 			this.executor.allowCoreThreadTimeOut(true);
-		}
-	}
-
-	/** The caller already has an original rendering path. Never recompute inside the pool on a miss. */
-	public <I, O> @Nullable Job<O> tryStart(final I snapshot, final Function<I, O> compute) {
-		FutureTask<O> task = new FutureTask<>(() -> compute.apply(snapshot));
-		return this.offer(task) ? new Job<>(this, task) : null;
-	}
-
-	public static final class Job<O> implements AutoCloseable {
-		private final Workers pool;
-		private final FutureTask<O> task;
-		private boolean consumed;
-
-		private Job(final Workers pool, final FutureTask<O> task) {
-			this.pool = pool;
-			this.task = task;
-		}
-
-		public @Nullable O takeReady() {
-			if (this.consumed || this.pool.closed || this.task.state() != Future.State.SUCCESS) {
-				this.close();
-				return null;
-			}
-
-			this.consumed = true;
-			return this.task.resultNow();
-		}
-
-		@Override
-		public void close() {
-			if (!this.consumed) {
-				this.consumed = true;
-				this.pool.discard(this.task);
-			}
 		}
 	}
 

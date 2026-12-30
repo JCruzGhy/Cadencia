@@ -19,19 +19,14 @@ De cerca, ni un píxel distinto. De lejos cambian algunos bordes, un píxel como
 
 **Sin probar:** en la tele y con los mandos, con el inventario abierto, con cuatro jugadores, con OpenGL, cambiando de dimensión y en una partida larga.
 
-## Por decidir
-
-- [ ] **Los experimentos de partículas y transparencias de la 0.4.0:** quitarlos o dejarlos apagados. Nunca se han jugado encendidos, y el perfil dice que no van a dar nada: las
-  partículas son un 0,3 % del fotograma y ordenar transparencias no aparece. Quitarlos deja menos código que mantener.
-
 ## Hasta aquí
 
-Las tres primeras versiones están en GitHub. La 0.4.0 y la 0.5.0, en sus ramas y sin subir. Desde la 0.4.0 las pruebas de geometría son opcionales. El envío a la GPU sigue en el hilo del juego.
+Las tres primeras versiones están en GitHub. La 0.4.0 y la 0.5.0, en sus ramas y sin subir. El envío a la GPU sigue en el hilo del juego.
 
 - [x] 0.1.0 · Tiempo de CPU y fotograma, fases anidadas y vistas.
 - [x] 0.2.0 · Reutilización de índices y recorridos de renderizadores.
 - [x] 0.3.0 · Tareas con datos aislados, cola limitada y anulación cuando cambia el contexto.
-- [x] 0.4.0 · Diagnóstico de fotogramas lentos. Partículas y transparencias, apagadas.
+- [x] 0.4.0 · Diagnóstico de fotogramas lentos.
 - [x] 0.5.0 · Objetos con texturas de 128x.
 - [ ] 0.6.0 · [No recalcular](PLAN.md#060--no-recalcular). Es lo siguiente.
 
@@ -40,11 +35,13 @@ Las tres primeras versiones están en GitHub. La 0.4.0 y la 0.5.0, en sus ramas 
 ## Decidido
 
 - **Se juega con Sodium, Iris y Complementary Unbound.** Radiante queda aparcado, y con él lo pensado para acompañarlo. El orden nuevo está en el [plan](PLAN.md#versiones).
+- **Las sombras de Complementary se quedan a 192 bloques.** Bajarlas a 128 queda como [recurso](PLAN.md#sin-versión--ajustes) si algún día falta fluidez.
+- **Fuera los experimentos de partículas y transparencias.** Jugados encendidos, [no ganan nada](MEDIDAS.md#los-experimentos-de-la-040).
 - **Las criaturas siguen animadas, con EMF.** Quitarlo da FPS, pero las deja con los ojos vacíos.
 - **Cadencia sigue.** Entre criaturas, a 4K y con dos jugadores, iban a 42 FPS con la gráfica al 59 %. Con la 0.5.0, a 52 y al 70 %: aún hay de dónde sacar.
 
 ## Pendiente
 
-- [ ] Los [ajustes que no piden programar](PLAN.md#sin-versión--ajustes): sombras a 128 bloques, los de EMF y los de Java.
+- [ ] Los [ajustes que no piden programar](PLAN.md#sin-versión--ajustes): los de EMF y los de Java.
 - [ ] Buscar la causa de los picos de 87 y 90 ms con `SLOWEST` y `gc.log`.
 - [ ] Comparaciones largas en el salón, con cuatro jugadores y con OpenGL.

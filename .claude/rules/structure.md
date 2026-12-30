@@ -11,7 +11,7 @@
 
 ## Packages of the mod (`dev.cadencia`)
 
-- `render` prepares corner positions and sorting indices. Only detached arrays go to workers.
+- `render` contains reusable index sequences without any camera or world data.
 - `work` owns the bounded executor and ordered batches. Pass isolated snapshots, keep fallback pure and discard expired batches.
 - `item` gives flat items simpler sides, and chooses which faces to write by their size on the screen.
 - `compat` holds the only calls to other mods. `ShadowPass` asks Iris, through its public API, whether shadows are being drawn.

@@ -15,7 +15,7 @@ Enable diagnostics with the JVM argument `-Dcadencia.profile=true`. Runs without
 Cadencia reuses renderer iterables and skips redundant sorting for already ordered translucent batches. Disable both with `-Dcadencia.disableReuse=true`.
 Flat items (dropped, in frames, in someone's hand) get simpler sides in shadows, and in the picture once their steps are smaller than a pixel. Their front and back never change, and up close, in your hand and in menus they are drawn as always. Useful with detailed textures: Minecraft gives an item a face for each piece of its edge, about 300 at 128x. Disable it with `-Dcadencia.fullItems=true`.
 The profiler follows each GameRenderer through extraction and drawing. See [settings](docs/AJUSTES.md) for units and nested stages.
-The profiler can analyze copied samples on a bounded worker pool. Set `-Dcadencia.workers=0` for synchronous reports (default 2, maximum 6). The same pool can rotate particle corners (`-Dcadencia.particles=true`) and sort translucent blocks and items (`-Dcadencia.items=true`). These experiments are off by default and independent of profiling. Zero workers disables both. Drawing and game state stay on the render thread. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
+The profiler can analyze copied samples on a bounded worker pool. Set `-Dcadencia.workers=0` for synchronous reports (default 2, maximum 6). No worker starts with profiling off. Drawing and game state stay on the render thread. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
 
 ## Build from source
 

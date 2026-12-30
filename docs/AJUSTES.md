@@ -7,9 +7,7 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | `-Dcadencia.profile=true` | Apagado | Escribe los tiempos en `logs/latest.log` |
 | `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido y ordenación originales para comparar |
 | `-Dcadencia.fullItems=true` | Apagado | Dibuja los objetos con todas sus caras, como Minecraft, para comparar |
-| `-Dcadencia.workers=2` | 2 | Hilos compartidos entre diagnóstico y geometría, de 0 a 6. Con 0 se omiten los cálculos de geometría en paralelo y se resumen los tiempos localmente |
-| `-Dcadencia.particles=true` | Apagado | Adelanta las esquinas de la segunda mitad de capas con 256 a 32 768 partículas |
-| `-Dcadencia.items=true` | Apagado | Adelanta el orden de bloques y objetos transparentes con 256 a 65 536 entradas sin OIT |
+| `-Dcadencia.workers=2` | 2 | Hilos para resumir los tiempos, entre 0 y 6. Con 0 lo hace el hilo del juego |
 
 ## Leer el registro
 
@@ -38,6 +36,4 @@ Los tiempos anidados ya están incluidos en sus padres. La composición y el res
 
 `VIEW` mide por vista la suma de EXTRACT y RENDER en cada fotograma. Incluye ceros si la vista existe pero se oculta. No cuenta la espera entre ambas fases.
 
-`JOBS` informa del número de trabajadores configurados, de cuántas tareas acabaron a tiempo (`completed`) y de cuántas resolvió el hilo del juego (`fallback`). Los cálculos de diagnóstico usan un solo grupo para toda la pantalla. Las opciones de geometría funcionan también sin perfil. Si todas las opciones y el perfil están apagados, no se abren hilos.
-
-`GEOMETRY` cuenta lotes candidatos (`offered`), lotes aprovechados (`used`) y partículas o índices realmente usados (`elements`). Se suma toda la pantalla por ventana de perfil. Las diferencias pueden indicar saturación, trabajo tardío o datos modificados. Los contadores no miden el ahorro de tiempo.
+`JOBS` informa del número de trabajadores configurados, de cuántas tareas acabaron a tiempo (`completed`) y de cuántas resolvió el hilo del juego (`fallback`). Los cálculos de diagnóstico usan un solo grupo para toda la pantalla. Sin perfil no se abren hilos.

@@ -17,6 +17,8 @@ Minecraft le pone a un objeto plano una cara por cada trozo de borde: unas 300 c
 
 **Dos cosas distintas del plan.** No se engancha en `getSideFaces`, porque Sodium pone los lados por su cuenta y no lo llama: se reconoce el objeto ya hecho, por sus medidas, y vale con Sodium y sin él. Y lo de no escribir las caras de atrás no estaba previsto: hacía falta porque en una casa casi todo está a menos de 12 bloques.
 
+**Quitado: los experimentos de partículas y transparencias de la 0.4.0.** Se jugaron encendidos por primera vez y [no ganan nada](MEDIDAS.md#los-experimentos-de-la-040). El código sigue en la rama `feat/0.4.0`.
+
 Lo guardado va dentro de la lista de caras del modelo, así que se tira con él al recargar los recursos. Si un objeto no se reconoce, se dibuja como siempre. Se apaga con `-Dcadencia.fullItems=true`.
 
 Jugado el 30 de diciembre de 2026: la arena de Couchcraft, una casa, una granja y la galería, con dos jugadores a 4K y [los mods principales](../../Couchcraft/docs/MODS.md#los-principales). La galería también con un jugador y sin Sodium ni Iris, antes y después de recargar los recursos.
@@ -25,13 +27,13 @@ Jugado el 30 de diciembre de 2026: la arena de Couchcraft, una casa, una granja 
 
 | Mejora | Cómo funciona | Comprobación |
 | --- | --- | --- |
-| Partículas | Se rotan cuatro esquinas por partícula en una copia de la segunda mitad de la capa. La primera mitad usa el renderizador habitual | Comparar posición, orden, UV, luz y color con Minecraft en [GeometryTest](../src/test/java/dev/cadencia/render/GeometryTest.java) |
+| Partículas | Se rotan cuatro esquinas por partícula en una copia de la segunda mitad de la capa. La primera mitad usa el renderizador habitual | Comparar posición, orden, UV, luz y color con Minecraft en GeometryTest |
 | Objetos y bloques | Se calculan índices a partir de distancias copiadas. El hilo del juego comprueba las distancias antes de usarlos | Empates, ceros con signo, NaN, pasadas anidadas y cambios de distancia |
-| Plazo de entrega | Se intenta recoger el resultado una vez. Si falta, el juego sigue por su ruta normal | [JobTest](../src/test/java/dev/cadencia/work/JobTest.java) con cola ocupada y tarea fallida |
+| Plazo de entrega | Se intenta recoger el resultado una vez. Si falta, el juego sigue por su ruta normal | JobTest con cola ocupada y tarea fallida |
 | Fotogramas lentos | `LATE` cuenta los que llegan tarde a 60 y 120 Hz. `SLOWEST` guarda las fases del peor. Las partidas con perfil escriben las pausas de Java en `gc.log` | [FramesTest](../src/test/java/dev/cadencia/profile/FramesTest.java) y la partida Close040: 106 pausas de más de 5 ms en `gc.log`, contando la carga |
 | Criaturas en caliente | La escena `warm-creatures` repite las 120 criaturas de Couchcraft tras las otras ocho | Close040: 103,6 FPS, p95 de 12,16 ms y ningún fotograma tarde a 60 Hz |
 
-Partículas y transparencias están apagadas de fábrica y no se han jugado encendidas. El trabajo sobre objetos se limita a ordenar transparencias.
+Partículas y transparencias estaban apagadas de fábrica, y se quitaron en la 0.5.0. El trabajo sobre objetos se limita a ordenar transparencias.
 
 Close040, 30 de diciembre de 2026: las diez escenas con dos jugadores a 4K, Sodium, Iris, Complementary Reimagined y perfil. Pasan `verifyTrial` y las cuatro comprobaciones, y las dos vistas están bien en las diez capturas. También se jugó la arena de Couchcraft con [los mods principales](../../Couchcraft/docs/MODS.md#los-principales): 39,1 FPS, frente a 40,9 y 43,2 sin Cadencia. Es una sola pasada y con el equipo en uso, así que no dice si instalarla cuesta algo.
 

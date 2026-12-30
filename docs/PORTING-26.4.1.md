@@ -27,17 +27,15 @@ A window snapshot contains copied primitive arrays. The worker sorts a private c
 
 GameRenderer.setLevel, onResourceManagerReload and close invalidate the complete profiling window. A new renderer also changes generation. Generation, frame and pass identify the batch and each piece has a view number. The owner closes obsolete batches before another view can inherit the same number. Minecraft.close shuts down the pool. Frame and view numbers are local to the profiler.
 
-The first three versions only used the pool for diagnostics. Later jobs live inside one synchronous call. The caller cancels unconsumed results in finally or try-with-resources. Never move entity submission or GPU work.
+The pool is only used for diagnostics. Never move entity submission or GPU work.
 
 ## Stationary trials
 
 FramerateLimitTracker applies a 30 FPS cap after 60 seconds with the AFK option. Stationary virtual controllers can trigger it. The optional scenes script calls onInputReceived after each settling period to reset the timer without changing saved options. Check the final stages for a 33.33 ms plateau on future ports.
 
-## Particle and item experiments
+## Particle corners and translucent order in other threads
 
-QuadParticleRenderState.Storage stores twelve floats per particle. The first eight describe position, quaternion and scale. The render thread checks them against each callback. Storage.forEachParticle must still run once, as Iris uses it to install per-particle IDs. Successful corners use VertexConsumer directly instead of Sodium's packed quad writer. Test both emissions with shaders.
-
-SubmitNodeStorage.drainPhases drains solid groups before translucent blocks and items. Preview distances at entry, limit the number of pending copies and verify all values before consuming the indices. The thread-local scope is nested and removed on exit. Improved transparency routes through SimpleFeatureRenderPhase and has no such sort.
+Tried in 0.4.0 and removed in 0.5.0, in commit 10ce466 if they are ever needed. The order of translucent items is asked for microseconds after the distances are known, so a worker was in time for 3 batches of 3356. Corners were in time, but Storage.forEachParticle still has to run on the render thread, as Iris uses it to install per-particle IDs, and copying and checking the values costs what rotating them saves. The numbers are in MEDIDAS.
 
 ## Item geometry
 

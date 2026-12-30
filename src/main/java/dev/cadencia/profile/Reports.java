@@ -2,7 +2,7 @@ package dev.cadencia.profile;
 
 import com.mojang.logging.LogUtils;
 import dev.cadencia.work.Batch;
-import dev.cadencia.work.ClientWork;
+import dev.cadencia.work.Workers;
 import java.util.Arrays;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -10,6 +10,8 @@ import org.slf4j.Logger;
 /** Overlap sorting the last window with the next frame. Never send a renderer or a live buffer to a worker. */
 final class Reports {
 	private static final Logger LOGGER = LogUtils.getLogger();
+	private static final int THREADS = Math.clamp(Integer.getInteger("cadencia.workers", 2), 0, 6);
+	private static final Workers WORKERS = new Workers(THREADS);
 	private static @Nullable Batch<Sample, Summary> pending;
 
 	private Reports() {
@@ -39,7 +41,7 @@ final class Reports {
 
 	static void start(final Batch.Scope scope, final int views, final int count, final long[][] intervals, final long[][] totals) {
 		cancel();
-		pending = new Batch<>(ClientWork.POOL, scope);
+		pending = new Batch<>(WORKERS, scope);
 		for (int view = 0; view <= views; view++) {
 			Sample snapshot = new Sample(Arrays.copyOf(intervals[view], count), totals[view].clone());
 			pending.submit(view, snapshot, Sample::summarize);
@@ -76,7 +78,7 @@ final class Reports {
 			}
 		}
 
-		LOGGER.info("[Cadencia] JOBS workers={} completed={} fallback={}", ClientWork.THREADS, completed, results.size() - completed);
+		LOGGER.info("[Cadencia] JOBS workers={} completed={} fallback={}", THREADS, completed, results.size() - completed);
 	}
 
 	static void cancel() {
@@ -84,5 +86,10 @@ final class Reports {
 			pending.close();
 			pending = null;
 		}
+	}
+
+	static void shutdown() {
+		cancel();
+		WORKERS.close();
 	}
 }

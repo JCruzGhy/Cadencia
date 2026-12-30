@@ -162,7 +162,6 @@ public final class Frames {
 	}
 
 	private static void resetTotals(final boolean report) {
-		RenderJobs.reset(report);
 		ItemCounts.reset(report ? count : 0);
 		count = 0;
 		orderedBatches = 0;
@@ -186,7 +185,7 @@ public final class Frames {
 	}
 
 	public static void shutdown() {
-		Reports.cancel();
+		Reports.shutdown();
 	}
 
 	private static Batch.Scope scope() {

@@ -12,6 +12,4 @@ Minecraft Java 26.4.1, Fabric Loader 0.20.1 y Windows. Ninguna dependencia oblig
 | Entity Culling, ImmediatelyFast | Medidos sin Cadencia: no se notan |
 | Distant Horizons | Sin probar con Cadencia |
 
-En la 0.4.0 no se han jugado encendidos los experimentos de partículas y de orden de objetos. Con transparencia mejorada (OIT) no se utiliza la ordenación por distancias.
-
 Los resultados con mandos virtuales no cubren la televisión ni los mandos físicos.

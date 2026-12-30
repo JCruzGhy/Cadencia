@@ -38,11 +38,6 @@ final class PerformanceSuite extends Suite {
 		});
 		this.at(200L, "P1 arrives", () -> Arena.holdForTeleport(0));
 		this.at(200L, "P2 arrives", () -> Arena.holdForTeleport(1));
-		if (Boolean.getBoolean("cadencia.geometryScene")) {
-			this.geometry();
-			return;
-		}
-
 		switch (items) {
 			case "home" -> {
 				this.replace("house", HomeScenes::house);
@@ -74,28 +69,6 @@ final class PerformanceSuite extends Suite {
 		this.replace("warm-creatures", PerformanceSuite::crowd);
 		this.at(100L, "remove the crowd", Arena::clear);
 		this.dimensions();
-	}
-
-	private void geometry() {
-		this.at(100L, "translucent items at different distances", () -> {
-			for (int i = 0; i < 384; i++) {
-				String glass = i % 2 == 0 ? "red_stained_glass" : "blue_stained_glass";
-				Arena.summon("item_display", i % 12 - 6, 1 + i / 96, i / 12 % 8 - 4,
-					"item:{id:'minecraft:" + glass + "',count:1},item_display:'fixed'");
-			}
-		});
-		this.scene("glass");
-		this.at(100L, "clear displays", Arena::clear);
-		this.settle("particles");
-		this.at(500L, "start particle bursts", () -> FrameTimes.begin("2p-particles"));
-		for (int i = 0; i < 32; i++) {
-			this.at(250L, "one cloud", () -> Arena.particles("cloud", 2, "3 1 3 0.02 768"));
-			if (i == 16) {
-				this.capture(50L, "particles");
-			}
-		}
-
-		this.at(50L, "end particle bursts", FrameTimes::end);
 	}
 
 	private void replace(final String name, final Runnable build) {

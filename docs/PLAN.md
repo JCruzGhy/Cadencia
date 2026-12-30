@@ -66,7 +66,7 @@ De ese tiempo, más de la mitad es de Iris, que por cada cara vuelve a calcular 
 
 | Versión | Propósito | Se queda si… |
 | --- | --- | --- |
-| 0.4.0 | Cerrar lo que hay: el diagnóstico de fotogramas lentos. Los experimentos de partículas y transparencias, apagados | Pasa `build`, que ya pasa |
+| 0.4.0 | El diagnóstico de fotogramas lentos | Hecha |
 | Sin versión | Ajustes que no piden programar | Lo dice la tabla de [MEDIDAS](MEDIDAS.md#con-los-mods-principales) |
 | 0.5.0 | Objetos. Lados sencillos en las sombras y de lejos, y sin las caras de atrás | Hecha: baja 4,4 ms en la arena, y de cerca no cambia ningún píxel |
 | 0.6.0 | Escribir objetos y modelos sin recalcular lo que no cambia | Baja al menos 1 ms más, con Iris y sin él |
@@ -82,11 +82,13 @@ Con el perfil nuevo, sus dos experimentos **no merecen más tiempo**: las partí
 
 - [x] `build`, con y sin Couchcraft 0.8.1-beta.1.
 - [x] Jugarla con dos jugadores, y mirar las capturas.
-- [ ] Decidir si los experimentos se quitan o se quedan apagados. Quitarlos deja menos código que mantener en cada versión.
+- [x] Los experimentos, jugados encendidos y quitados en la 0.5.0: [no ganan nada](MEDIDAS.md#los-experimentos-de-la-040).
 
 ### Sin versión · Ajustes
 
-- [ ] **Sombras a 128 bloques** en Complementary: de 42 a 47 FPS entre criaturas. Se pierden las de lo que está más lejos. Mirarlo en la tele y decidir.
+- [x] **Sombras a 128 bloques: se quedan a 192**, visto en fotos el 30 de diciembre. **Es el recurso si falta fluidez entre criaturas.** Medido antes de la 0.5.0, de 42 a 47 FPS; ahora serían de 52 a
+  unos 59, calculado y sin medir. En un bosque no da nada. A mediodía casi no se nota, y entre árboles, poco. Con el sol bajo se pierden las sombras largas sobre arena, nieve y suelos lisos. Se
+  cambia en los ajustes del shader. Las fotos, en `run/Shadows01` y `run/Shadows02`.
 - [ ] **Ajustes de EMF.** `animationLODDistance`, hoy en 20 bloques: a partir de ahí anima menos a menudo. Probar 8 y 12, y mirar si se nota.
 - [ ] **Animar menos especies**, solo si hace falta y preguntando cuáles. Las elige `config/packs/creatures.py`, en Couchcraft. La que se deje de animar tiene que volver a la textura
   original de ModernArch: con la de ahora se quedaría sin ojos.
@@ -122,7 +124,7 @@ Hecha. Qué hace y qué cambió respecto a lo pensado, en [CAMBIOS](CAMBIOS.md#0
 | Idea | Por qué |
 | --- | --- |
 | Lo pensado para Radiante | Aparcado. Lo que se aprendió sigue en [RADIANTE](RADIANTE.md) |
-| Más trabajo en partículas y transparencias | 0,3 % del fotograma |
+| Partículas y transparencias en otros hilos | Hecho, medido y quitado: [no gana nada](MEDIDAS.md#los-experimentos-de-la-040) |
 | Ayudar en bosques y volando | Manda la gráfica. Las hojas planas de rotrBLOCKS dan mucho más que cualquier mod |
 | DLSS con Complementary | Ganaría poco en el bosque y nada entre criaturas. Está en [el estado de los dos proyectos](../../Docs/ESTADO.md) |
 | Dibujar los dos jugadores a la vez en hilos distintos | Minecraft, Sodium e Iris guardan estado común. Rompería lo que separa a un jugador del otro |
