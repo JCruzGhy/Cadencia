@@ -2,6 +2,25 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.5.0-beta.1 · Objetos
+
+Minecraft le pone a un objeto plano una cara por cada trozo de borde: unas 300 con texturas de 128x. Cadencia escribe solo las que hacen falta. Delante y detrás no cambian nunca.
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Lados sencillos | De la misma silueta, en celdas de 1/16, 1/32 o 1/64 del objeto. Lo más estrecho que una celda, como la cuerda de un arco, se conserva | [OutlineTest](../src/test/java/dev/cadencia/item/OutlineTest.java) |
+| En las sombras | Siempre, con escalones de 1/64 de bloque como mucho: el borde se mueve menos que un punto del mapa de sombras | Capturas con el sol bajo |
+| En la imagen | Solo cuando el escalón ocupa menos de un píxel en la vista de ese jugador. Con dos jugadores a 4K, un objeto tirado empieza a unos 6 bloques | Galería con ocho distancias |
+| Caras que miran hacia atrás | No se escriben en la imagen. La gráfica ya las descartaba, así que no cambia ningún píxel, y sirve también de cerca | [DetailedQuadsTest](../src/test/java/dev/cadencia/item/DetailedQuadsTest.java) |
+| En la mano y en los menús | Como siempre, con todas sus caras | Solo se activa al preparar el mundo |
+| Diagnóstico | `ITEMS` cuenta objetos y caras, y la fase ITEMS, su tiempo | Partidas con perfil |
+
+**Dos cosas distintas del plan.** No se engancha en `getSideFaces`, porque Sodium pone los lados por su cuenta y no lo llama: se reconoce el objeto ya hecho, por sus medidas, y vale con Sodium y sin él. Y lo de no escribir las caras de atrás no estaba previsto: hacía falta porque en una casa casi todo está a menos de 12 bloques.
+
+Lo guardado va dentro de la lista de caras del modelo, así que se tira con él al recargar los recursos. Si un objeto no se reconoce, se dibuja como siempre. Se apaga con `-Dcadencia.fullItems=true`.
+
+Jugado el 30 de diciembre de 2026: la arena de Couchcraft, una casa, una granja y la galería, con dos jugadores a 4K y [los mods principales](../../Couchcraft/docs/MODS.md#los-principales). La galería también con un jugador y sin Sodium ni Iris, antes y después de recargar los recursos.
+
 ## 0.4.0-beta.1 · Partículas y transparencias
 
 | Mejora | Cómo funciona | Comprobación |

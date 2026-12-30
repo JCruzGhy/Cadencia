@@ -6,6 +6,7 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | --- | --- | --- |
 | `-Dcadencia.profile=true` | Apagado | Escribe los tiempos en `logs/latest.log` |
 | `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido y ordenación originales para comparar |
+| `-Dcadencia.fullItems=true` | Apagado | Dibuja los objetos con todas sus caras, como Minecraft, para comparar |
 | `-Dcadencia.workers=2` | 2 | Hilos compartidos entre diagnóstico y geometría, de 0 a 6. Con 0 se omiten los cálculos de geometría en paralelo y se resumen los tiempos localmente |
 | `-Dcadencia.particles=true` | Apagado | Adelanta las esquinas de la segunda mitad de capas con 256 a 32 768 partículas |
 | `-Dcadencia.items=true` | Apagado | Adelanta el orden de bloques y objetos transparentes con 256 a 65 536 entradas sin OIT |
@@ -30,6 +31,8 @@ Los tiempos anidados ya están incluidos en sus padres. La composición y el res
 `LATE` dice cuántos fotogramas de cada mil pasan de 16,67 ms (`over60Hz`) y de 8,33 ms (`over120Hz`). Es lo que se nota en una tele de 60 o de 120 Hz.
 
 `SLOWEST` es el fotograma más lento de la ventana, con sus fases sumadas para todas las vistas. `msAgo` dice cuánto hace que terminó, contando desde la hora de la línea. En las partidas de desarrollo, `run/automated/gc.log` guarda la hora de cada pausa de Java. Si coinciden, la causa es la memoria. Una pausa alarga la fase en la que cae.
+
+`ITEMS` dice cuántas capas de objetos se escriben por fotograma y con cuántas caras, en la imagen (`PICTURE`) y en las sombras (`SHADOWS`), sumando a todos los jugadores. Una capa es una textura: un objeto normal tiene una y una poción, dos. Su tiempo es la fase ITEMS, que ya está dentro de PREPARE.
 
 `REUSE` cuenta los lotes transparentes que ya estaban ordenados y cuántos índices reutilizaron en la ventana. No mide tiempo ahorrado.
 

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.cadencia.compat.ShadowPass;
+import dev.cadencia.item.ItemView;
 import dev.cadencia.profile.Frames;
 import dev.cadencia.profile.ItemCounts;
 import dev.cadencia.profile.Stage;
@@ -33,8 +34,8 @@ public abstract class ItemFeatureRendererMixin {
 
 	@WrapOperation(method = "prepareMainSubmit", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/feature/ItemFeatureRenderer$Submit;quads()Ljava/util/List;"))
-	private List<BakedQuad> cadencia$countFaces(final ItemFeatureRenderer.Submit submit, final Operation<List<BakedQuad>> original) {
-		List<BakedQuad> quads = original.call(submit);
+	private List<BakedQuad> cadencia$enoughFaces(final ItemFeatureRenderer.Submit submit, final Operation<List<BakedQuad>> original) {
+		List<BakedQuad> quads = ItemView.choose(submit, original.call(submit));
 		if (Frames.ENABLED) {
 			(ShadowPass.isActive() ? ItemCounts.SHADOWS : ItemCounts.PICTURE).add(quads.size());
 		}

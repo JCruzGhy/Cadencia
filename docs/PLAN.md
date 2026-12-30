@@ -11,7 +11,7 @@ aliviar. En un bosque vais a 66 con la gráfica al 99 %, y ahí no puede hacer n
 
 | Qué hacer | Cuánto podría dar entre criaturas | Dónde |
 | --- | --- | --- |
-| 1. **Objetos con texturas de 128x**: menos caras donde no se ven | Hasta 6 ms de 24. De 42 a 56 FPS | Cadencia 0.5.0 |
+| 1. **Objetos con texturas de 128x**: menos caras donde no se ven | **Hecho: 4,4 ms de 24. De 42 a 52 FPS** | Cadencia 0.5.0 |
 | 2. **Animaciones de criaturas**, de EMF, sin quitarlas | Una parte de sus 7 ms | Primero sus ajustes. Luego, Cadencia |
 | 3. **Sombras**: un tercio del fotograma | 2,4 ms solo con acercarlas a 128 bloques | Ajuste del shader. Luego, Cadencia |
 | 4. Tirones y pausas de Java | Sin medir con este montaje | Ajustes |
@@ -60,7 +60,7 @@ alguno pasa de 3000. Cada objeto a la vista se escribe cuatro veces por fotogram
 
 De ese tiempo, más de la mitad es de Iris, que por cada cara vuelve a calcular hacia dónde mira y el centro de su textura. En un objeto plano solo hay seis orientaciones.
 
-**Falta saber cuántos objetos se ven en una casa de verdad.** La arena está llena a propósito, y tampoco se han contado los suyos. Marcos, soportes de armadura, granjas y cofres reventados se le parecen; un paseo, no.
+**En una casa con marcos y soportes eran el 33 % del hilo que dibuja, y en una granja, el 15 %.** [Medidas](MEDIDAS.md#una-casa-y-una-granja). En un paseo no se notan.
 
 ## Versiones
 
@@ -68,7 +68,7 @@ De ese tiempo, más de la mitad es de Iris, que por cada cara vuelve a calcular 
 | --- | --- | --- |
 | 0.4.0 | Cerrar lo que hay: el diagnóstico de fotogramas lentos. Los experimentos de partículas y transparencias, apagados | Pasa `build`, que ya pasa |
 | Sin versión | Ajustes que no piden programar | Lo dice la tabla de [MEDIDAS](MEDIDAS.md#con-los-mods-principales) |
-| **0.5.0** | **Objetos.** Lados sencillos en las sombras y de lejos | Baja al menos 3 ms en la arena y las capturas de cerca no cambian |
+| 0.5.0 | Objetos. Lados sencillos en las sombras y de lejos, y sin las caras de atrás | Hecha: baja 4,4 ms en la arena, y de cerca no cambia ningún píxel |
 | 0.6.0 | Escribir objetos y modelos sin recalcular lo que no cambia | Baja al menos 1 ms más, con Iris y sin él |
 | 0.7.0 | Sombras: no elegir ni extraer dos veces lo mismo | Baja al menos 1 ms, con las mismas sombras |
 | Después | Repartir entre hilos lo que quede de objetos y modelos | Sigue mandando el procesador |
@@ -95,16 +95,14 @@ Con el perfil nuevo, sus dos experimentos **no merecen más tiempo**: las partí
 
 ### 0.5.0 · Objetos
 
-- [ ] **Medir en un sitio normal:** una casa con marcos y soportes, y una granja con treinta animales. Si ahí los objetos no llegan al 5 %, esta versión baja de prioridad.
-- [ ] **Lados sencillos.** Al crear el modelo, guardar otro con los lados sacados de la misma silueta a menos detalle, 16 o 32 divisiones. Delante y detrás no cambian: la textura
-  sigue siendo la de 128x.
-- [ ] **Usarlos en todas las sombras.** El mapa de sombras no llega a distinguir un escalón de 1/128 de bloque. Es la mitad del gasto.
-- [ ] **Usarlos de lejos en la imagen.** A 4K y pantalla partida, el escalón de un objeto tirado baja de un píxel a unos 3 bloques, y el del modelo de 32 a unos 12. La distancia sale
-  del tamaño en pantalla, no de un número fijo.
-- [ ] **De cerca, en la mano y en los menús, siempre el completo.**
-- [ ] Comparar capturas píxel a píxel de cerca, y a la distancia del cambio.
+Hecha. Qué hace y qué cambió respecto a lo pensado, en [CAMBIOS](CAMBIOS.md#050-beta1--objetos).
 
-Se engancha en `ItemModelGenerator.getSideFaces` y al preparar cada objeto en `ItemFeatureRenderer`. No toca Sodium ni Iris, y sirve igual sin ellos y con un solo jugador.
+- [x] **Medir en un sitio normal:** una casa y una granja.
+- [x] **Lados sencillos** de la misma silueta, en todas las sombras y de lejos en la imagen, según el tamaño en pantalla.
+- [x] **No escribir las caras de atrás** en la imagen. No estaba en el plan.
+- [x] **De cerca, en la mano y en los menús, como siempre.**
+- [x] Capturas píxel a píxel de cerca, y a la distancia del cambio.
+- [ ] Verla en la tele, en una partida de verdad.
 
 ### 0.6.0 · No recalcular
 

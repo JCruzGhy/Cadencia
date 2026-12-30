@@ -25,6 +25,11 @@ final class PerformanceSuite extends Suite {
 		this.at(500L, "prepare the test world", Arena::prepareWorld);
 		this.at(1_500L, "a bare platform", Arena::clear);
 		String items = System.getProperty("cadencia.itemScenes", "");
+		if (items.equals("alone")) {
+			this.include(new GalleryScenes(1));
+			return;
+		}
+
 		this.join(this.guest);
 		this.padForHost(this.host);
 		this.at(100L, "both cameras face the middle", () -> {
@@ -43,6 +48,7 @@ final class PerformanceSuite extends Suite {
 				this.replace("house", HomeScenes::house);
 				this.replace("ranch", HomeScenes::ranch);
 			}
+			case "gallery" -> this.include(new GalleryScenes(2));
 			default -> this.everywhere();
 		}
 	}

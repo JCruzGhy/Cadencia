@@ -3,6 +3,7 @@
 	"package": "dev.cadencia.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": ["MinecraftMixin", "GameRendererMixin", "FeatureRenderDispatcherMixin", "LevelExtractorMixin", "FeatureRendererMapMixin", "TranslucentPhaseMixin",
-		"ParticleStorageAccess", "ParticleLayerMixin", "SubmitStorageMixin", "ItemFeatureRendererMixin"],
+		"ParticleStorageAccess", "ParticleLayerMixin", "SubmitStorageMixin", "ItemFeatureRendererMixin", "CuboidItemModelWrapperMixin",
+		"LevelRendererMixin"],
 	"injectors": {"defaultRequire": 1}
 }

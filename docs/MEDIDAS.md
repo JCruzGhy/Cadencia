@@ -106,3 +106,45 @@ Otra pasada de la referencia, grabada con JFR cada 2 ms: 40,6 FPS, 24,6 ms por f
 - **Dentro de los objetos**, un 60 % del tiempo es de Iris: orientación, centro de la textura e identificadores de cada cara.
 - **Dentro de las animaciones de EMF**, buscar variables por su nombre pesa más que las cuentas.
 - **Se crean unos 360 MB por segundo** al dibujar, unos 9 MB por fotograma. Antes eran 5.
+
+## Una casa y una granja
+
+30 de diciembre de 2026, antes de hacer la 0.5.0, para saber si los objetos pesan fuera de la arena. Dos jugadores a 3840 × 2160 con los mods principales, y una pasada con perfil y JFR.
+
+| | Objetos en el hilo que dibuja | Capas por fotograma | Caras por fotograma |
+| --- | ---: | ---: | ---: |
+| Casa: 16 marcos, 4 soportes de armadura con espada, y pico y espada en la mano | **33 %**, 4,4 ms de 13,2 | 43 en la imagen y 43 en las sombras | 14 100 y 14 200 |
+| Granja: 30 animales, 8 objetos en el suelo, 4 marcos, y trigo y tijeras en la mano | **15 %**, 2,2 ms de 14,4 | 28 y 28 | 5700 y 5700 |
+
+Las cuentas suman a los dos jugadores. Pasan de sobra del 5 % que se había puesto como mínimo.
+
+## Objetos más sencillos
+
+Cadencia 0.5.0-beta.1 en todas las pasadas. Tres sin el cambio (`-Dcadencia.fullItems=true`) y tres con él, alternadas, sin perfil y sin nada más abierto. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | Sin | 42,0 | 23,80 | 29,66 | 34,29 | 59 % |
+| | **Con** | **51,5** | **19,42** | 24,79 | 28,99 | 70 % |
+| Al volver a verlas | Sin | 48,4 | 20,68 | 23,87 | 28,04 | 66 % |
+| | **Con** | **62,0** | **16,14** | 19,08 | 21,43 | 85 % |
+| Casa | Sin | 80,1 | 12,48 | 16,02 | 18,69 | 85 % |
+| | **Con** | **90,0** | **11,11** | 12,46 | 14,58 | 97 % |
+| Granja | Sin | 67,7 | 14,77 | 15,47 | 16,58 | 99 % |
+| | **Con** | 66,8 | 14,97 | 15,54 | 15,86 | 99 % |
+
+- **Entre criaturas baja 4,4 ms**, y 4,5 al volver a verlas. Se pedían 3. En FPS: 41,9, 42,1 y 42,0 sin el cambio, y 52,0, 50,4 y 52,1 con él.
+- **La casa gana 1,4 ms** y ya no puede más: la gráfica está al 97 %.
+- **La granja no gana nada**, porque la gráfica está al 99 % en las dos. Un FPS arriba o abajo es lo que varía entre dos pasadas iguales. El procesador sí trabaja menos.
+- **Con perfil**, el tiempo de los objetos baja de 4,2 a 1,8 ms en la casa y de 1,7 a 0,7 en la granja. Las caras de la casa, de 28 200 a 11 200.
+
+### La imagen
+
+Galería con el tiempo parado: ocho objetos a ocho distancias, de 2,5 a 34 bloques, fotografiados por turnos sin el cambio y con él en la misma partida.
+
+- **De cerca, sin shaders: cero píxeles distintos.** Con dos jugadores, y con uno sin Sodium ni Iris.
+- **De lejos**, cambian unos pocos cientos de píxeles en los bordes, sueltos y de uno en uno.
+- **Con shaders no se puede exigir cero**: el ruido de Complementary cambia solo entre dos fotos iguales. De cerca, los píxeles que cambian más de 32 niveles de 255 son 112 y 151 con el cambio, y 110 entre dos fotos iguales. Es ruido.
+- Con escalones de 1/32 de bloque en las sombras eran unos 1440: se movía el borde de la sombra que cada objeto se hace a sí mismo. Por eso son de 1/64.
+- La primera versión dejaba a puntos el sedal de la caña y la cuerda del arco. Está arreglado, y hay pruebas para que no vuelva.
+- Entre dos turnos el juego mueve todo lo que no es terreno una fracción de píxel, también a los jugadores. Por eso solo se comparan las fotos del mismo turno.
