@@ -21,14 +21,14 @@ La primera columna es de otra tanda del mismo día. En una casa (90 FPS), en una
 
 ## Hasta aquí
 
-Las cinco primeras versiones están en GitHub, cada una en su rama y con su tag. El envío a la GPU sigue en el hilo del juego.
+Las seis primeras versiones están en GitHub, cada una en su rama y con su tag. El envío a la GPU sigue en el hilo del juego.
 
 - [x] 0.1.0 · Tiempo de CPU y fotograma, fases anidadas y vistas.
 - [x] 0.2.0 · Reutilización de índices y recorridos de renderizadores.
 - [x] 0.3.0 · Tareas con datos aislados, cola limitada y anulación cuando cambia el contexto.
 - [x] 0.4.0 · Diagnóstico de fotogramas lentos.
 - [x] 0.5.0 · Objetos con texturas de 128x.
-- [x] 0.6.0 · Escribir objetos y animar criaturas sin repetir trabajo. Sin subir.
+- [x] 0.6.0 · Escribir objetos y animar criaturas sin repetir trabajo.
 - [ ] 0.7.0 · [Sombras](PLAN.md#070--sombras). Es lo siguiente.
 
 [Mediciones de las tres primeras versiones](MEDIDAS.md) · [Ajustes](AJUSTES.md) · [Compatibilidad](MODS.md)
