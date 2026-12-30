@@ -63,3 +63,138 @@ Los dos clientes vieron el cráter y conservaron su dimensión esperada. Pasaron
 La GPU estuvo entre el 95 y el 98 % en estas escenas. La granja de vacas quietas y la arena mixta se diferencian en la población, la decoración, las animaciones y el movimiento. La cifra de la granja no permite aislar el coste de la IA. La muestra del Nether empieza cuando P2 ya ha llegado a una sala pequeña. No mide la transición ni el vuelo por el Nether.
 
 Los [comandos de desarrollo](../CLAUDE.md) permiten repetir la prueba con un nombre de mundo nuevo. Quedan pendientes las [sesiones largas](ESTADO.md).
+
+## Desglose del hilo que dibuja
+
+Hecho sin arrancar el juego, con las dos grabaciones de Java (JFR) que dejó Couchcraft el 29 de diciembre. Escena de 120 criaturas, dos jugadores, 4K, distancia 12, Iris y Complementary, sin Cadencia. 1876 muestras en dos ventanas de 12 segundos, 929 y 947. Cada muestra se asigna a la primera fila que coincide. Las dos grabaciones difieren como mucho 1,8 puntos en cada parte. El reparto está en el [plan](PLAN.md#dónde-está-el-coste).
+
+| Dato | Grabación 1 | Grabación 2 |
+| --- | ---: | ---: |
+| Fotograma medio | 11,22 ms | 10,94 ms |
+| Pausas de Java de más de 1 ms | 9, de 5,6 a 11,7 ms | 9, de 4,1 a 12,9 ms |
+| Tiempo total en pausas | 79 ms | 64 ms |
+| Memoria creada por el hilo que dibuja, estimada | 5,7 GB | 5,8 GB |
+
+- **Las pausas pesan en el p99.** Son 9 en unos 1080 fotogramas, casi el 1 % que mide. Falta comprobar que coinciden con los más lentos.
+- **Java aún compila al empezar a medir.** Entre 1 y 2 núcleos los primeros tres segundos y unos 0,3 después. La escena sale algo peor que en una partida larga. Cuánto, sin medir.
+- **Se siguen reconstruyendo secciones de terreno** con los dos quietos. Es un mundo recién creado, y puede ser lo que queda por cargar.
+
+## Con los mods principales
+
+30 de diciembre de 2026, sin Cadencia instalada. Es el montaje con el que se juega: [los principales de Couchcraft](../../Couchcraft/docs/MODS.md#los-principales), con Complementary Unbound r5.10.1 en *Very High*, rotrBLOCKS de 128x con hojas 3D y las criaturas de ModernArch animadas con EMF. Dos jugadores a 3840 × 2160, Vulkan, distancia 16 y simulación 12.
+
+Partida `performance` de Couchcraft, doce segundos por escena. Cambia una sola cosa cada vez. Una pasada de cada una, dos de la referencia, todas seguidas y sin nada más abierto.
+
+| | Entre criaturas | p95 | GPU | Al volver a verlas | p95 | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Referencia, primera | 40,9 | 30,37 | 58 % | 48,4 | 23,87 | 67 % |
+| Referencia, segunda | 43,2 | 28,84 | 60 % | 48,3 | 24,57 | 68 % |
+| rotrBLOCKS sin sus texturas de objetos | 56,3 | 23,60 | 76 % | 66,7 | 17,60 | 91 % |
+| Sin EMF ni ETF | 59,7 | 21,26 | 80 % | 64,1 | 18,45 | 88 % |
+| Sombras a 128 bloques, en vez de 192 | 46,8 | 29,88 | 56 % | 55,2 | 20,95 | 67 % |
+| Con Entity Culling 1.12.3 | 43,1 | 28,67 | 59 % | 48,8 | 23,04 | 66 % |
+| Con ImmediatelyFast 1.18.1 | 40,8 | 29,91 | 58 % | 46,6 | 24,88 | 67 % |
+
+En un bosque, ocho segundos: 65,5 FPS, y 67,0 con las sombras a 128 bloques. La gráfica al 99 % en las dos.
+
+**Caras por objeto**, contadas con el método de `ItemModelGenerator` sobre 60 objetos al azar: 34 de media con las texturas de Minecraft y 297 con las de rotrBLOCKS. Un filete, de 36 a 260. Una espada de diamante, de 66 a 466.
+
+### Desglose con estos mods
+
+Otra pasada de la referencia, grabada con JFR cada 2 ms: 40,6 FPS, 24,6 ms por fotograma y 3968 muestras del hilo que dibuja en los doce segundos de la primera escena. El reparto está en el [plan](PLAN.md#dónde-está-el-coste).
+
+- **Dentro de los objetos**, un 60 % del tiempo es de Iris: orientación, centro de la textura e identificadores de cada cara.
+- **Dentro de las animaciones de EMF**, buscar variables por su nombre pesa más que las cuentas.
+- **Se crean unos 360 MB por segundo** al dibujar, unos 9 MB por fotograma. Antes eran 5.
+
+## Una casa y una granja
+
+30 de diciembre de 2026, antes de hacer la 0.5.0, para saber si los objetos pesan fuera de la arena. Dos jugadores a 3840 × 2160 con los mods principales, y una pasada con perfil y JFR.
+
+| | Objetos en el hilo que dibuja | Capas por fotograma | Caras por fotograma |
+| --- | ---: | ---: | ---: |
+| Casa: 16 marcos, 4 soportes de armadura con espada, y pico y espada en la mano | **33 %**, 4,4 ms de 13,2 | 43 en la imagen y 43 en las sombras | 14 100 y 14 200 |
+| Granja: 30 animales, 8 objetos en el suelo, 4 marcos, y trigo y tijeras en la mano | **15 %**, 2,2 ms de 14,4 | 28 y 28 | 5700 y 5700 |
+
+Las cuentas suman a los dos jugadores. Pasan de sobra del 5 % que se había puesto como mínimo.
+
+## Objetos más sencillos
+
+Cadencia 0.5.0-beta.1 en todas las pasadas. Tres sin el cambio (`-Dcadencia.fullItems=true`) y tres con él, alternadas, sin perfil y sin nada más abierto. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | Sin | 42,0 | 23,80 | 29,66 | 34,29 | 59 % |
+| | **Con** | **51,5** | **19,42** | 24,79 | 28,99 | 70 % |
+| Al volver a verlas | Sin | 48,4 | 20,68 | 23,87 | 28,04 | 66 % |
+| | **Con** | **62,0** | **16,14** | 19,08 | 21,43 | 85 % |
+| Casa | Sin | 80,1 | 12,48 | 16,02 | 18,69 | 85 % |
+| | **Con** | **90,0** | **11,11** | 12,46 | 14,58 | 97 % |
+| Granja | Sin | 67,7 | 14,77 | 15,47 | 16,58 | 99 % |
+| | **Con** | 66,8 | 14,97 | 15,54 | 15,86 | 99 % |
+
+- **Entre criaturas baja 4,4 ms**, y 4,5 al volver a verlas. Se pedían 3. En FPS: 41,9, 42,1 y 42,0 sin el cambio, y 52,0, 50,4 y 52,1 con él.
+- **La casa gana 1,4 ms** y ya no puede más: la gráfica está al 97 %.
+- **La granja no gana nada**, porque la gráfica está al 99 % en las dos. Un FPS arriba o abajo es lo que varía entre dos pasadas iguales. El procesador sí trabaja menos.
+- **Con perfil**, el tiempo de los objetos baja de 4,2 a 1,8 ms en la casa y de 1,7 a 0,7 en la granja. Las caras de la casa, de 28 200 a 11 200.
+
+### La imagen
+
+Galería con el tiempo parado: ocho objetos a ocho distancias, de 2,5 a 34 bloques, fotografiados por turnos sin el cambio y con él en la misma partida.
+
+- **De cerca, sin shaders: cero píxeles distintos.** Con dos jugadores, y con uno sin Sodium ni Iris.
+- **De lejos**, cambian unos pocos cientos de píxeles en los bordes, sueltos y de uno en uno.
+- **Con shaders no se puede exigir cero**: el ruido de Complementary cambia solo entre dos fotos iguales. De cerca, los píxeles que cambian más de 32 niveles de 255 son 112 y 151 con el cambio, y 110 entre dos fotos iguales. Es ruido.
+- Con escalones de 1/32 de bloque en las sombras eran unos 1440: se movía el borde de la sombra que cada objeto se hace a sí mismo. Por eso son de 1/64.
+- La primera versión dejaba a puntos el sedal de la caña y la cuerda del arco. Está arreglado, y hay pruebas para que no vuelva.
+- Entre dos turnos el juego mueve todo lo que no es terreno una fracción de píxel, también a los jugadores. Por eso solo se comparan las fotos del mismo turno.
+
+## Los experimentos de la 0.4.0
+
+30 de diciembre de 2026. Dos jugadores a 4K con los mods principales. Primera vez que se jugaban encendidos, para decidir si se quedaban. **No ganan nada, y se quitaron.**
+
+**Ordenar transparencias en otro hilo.** En las diez escenas y entre criaturas no se activó ni una vez. En una hecha a su medida, con 384 cristales flotando, el resultado llegó a tiempo en 3 lotes de 3356: el juego lo pide antes de que dé tiempo.
+
+**Adelantar partículas.** Se activa poco: entre criaturas, como mucho en uno de cada cinco lotes. En una nube hecha a su medida, con unas 4400 partículas adelantadas por fotograma:
+
+| Media por fotograma | Sin | Con |
+| --- | ---: | ---: |
+| Dibujar las dos vistas, con perfil. Dos pasadas sin y tres con | 4,76 ms | 4,74 ms |
+| Preparar | 1,35 | 1,30 |
+| FPS sin perfil, tres pasadas de cada | 84,8 | 85,6 |
+
+Son dos centésimas, menos de lo que cambian dos pasadas iguales. Aquí la gráfica está al 99 %, así que lo que cuenta es el tiempo de dibujar, no los FPS.
+
+**Y puede que hagan daño.** En la escena de los cristales, 84,4 FPS sin ellos y 81,3 con ellos. En tres de las siete pasadas con ellos hubo un parón de unos 0,3 segundos, y en ninguna de las seis sin ellos. No se buscó la causa.
+
+## La 0.6.0 contra la 0.5.0
+
+30 de diciembre de 2026. Dos jugadores a 3840 × 2160 con los mods principales. Tres pasadas con el archivo de cada versión, alternadas, sin perfil. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | 0.5.0 | 49,9 | 20,05 | 25,17 | 29,79 | 67 % |
+| | **0.6.0** | **55,5** | **18,03** | 23,85 | 28,69 | 75 % |
+| Al volver a verlas | 0.5.0 | 58,3 | 17,18 | 20,41 | 25,24 | 79 % |
+| | **0.6.0** | **66,2** | **15,11** | 17,78 | 21,09 | 92 % |
+
+- **Baja 2,0 y 2,1 ms.** Se pedía 1. Entre criaturas: 49,2, 49,5 y 51,0 FPS con la 0.5.0, y 55,1, 55,0 y 56,4 con la 0.6.0.
+- **La 0.5.0 salió aquí algo más lenta** que en su propia tanda, 49,9 en vez de 51,5. Por eso se comparan pasadas alternadas y no números de tandas distintas.
+- **Con perfil**, los objetos bajan de 1,8 a 0,6 ms en la casa y de 0,7 a 0,2 en la granja. En FPS no se nota, porque manda la gráfica: 89,5 y 65,1 en una pasada.
+
+### Cada mejora por separado
+
+Escena `turns`: 120 criaturas quietas y 60 objetos, a 1920 × 1080 para que mande el procesador. En la misma partida, 8 turnos de segundo y medio de cada una, de ida y vuelta.
+
+| | Media | Ahorro |
+| --- | ---: | ---: |
+| Ninguna | 11,23 ms | |
+| Las dos de objetos | 10,22 | 1,0 |
+| Las animaciones | 10,82 | 0,4 |
+| Todas | **9,88** | **1,35** |
+
+El margen de las animaciones, comparando turno con turno, es de ± 0,1 ms.
+
+### La imagen
+
+Galería con todo encendido y todo apagado. Sin shaders y de cerca, cero píxeles distintos. Con shaders, 155 y 132 píxeles cambian más de 32 niveles, y 109 entre dos fotos iguales.

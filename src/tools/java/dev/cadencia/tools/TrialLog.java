@@ -12,9 +12,13 @@ public final class TrialLog {
 
 	public static void main(final String[] args) throws IOException {
 		String log = Files.readString(Path.of(args[0]));
-		List<String> scenes = Boolean.parseBoolean(args[2])
-			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "dimensions")
-			: List.of("creatures", "flying-together", "flying-apart");
+		List<String> scenes = switch (args[2]) {
+			case "scenes" -> List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions");
+			case "home" -> List.of("house", "ranch");
+			case "gallery", "alone" -> List.of();
+			case "turns" -> List.of("turns-none", "turns-items", "turns-animations", "turns-all");
+			default -> List.of("creatures", "flying-together", "flying-apart");
+		};
 		for (String scene : scenes) {
 			require(log, "PERF 2p-" + scene + " players=2");
 		}

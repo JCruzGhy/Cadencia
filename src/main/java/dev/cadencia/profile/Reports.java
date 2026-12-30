@@ -21,18 +21,22 @@ final class Reports {
 		Summary summarize() {
 			long[] sorted = this.intervals.clone();
 			Arrays.sort(sorted);
-			StringBuilder line = new StringBuilder();
-			for (Stage stage : Stage.values()) {
-				line.append(' ').append(stage).append('=').append(this.totals[stage.ordinal()] / sorted.length / 1000);
-			}
-
 			return new Summary(Frames.percentile(sorted, sorted.length, 50) / 1000,
 				Frames.percentile(sorted, sorted.length, 95) / 1000, Frames.percentile(sorted, sorted.length, 99) / 1000,
-				sorted[sorted.length - 1] / 1000, line.toString());
+				sorted[sorted.length - 1] / 1000, Frames.late(sorted, 60), Frames.late(sorted, 120), stages(this.totals, sorted.length));
 		}
 	}
 
-	private record Summary(long median, long p95, long p99, long max, String stages) {
+	private record Summary(long median, long p95, long p99, long max, long late60, long late120, String stages) {
+	}
+
+	private static String stages(final long[] totals, final int frames) {
+		StringBuilder line = new StringBuilder();
+		for (Stage stage : Stage.values()) {
+			line.append(' ').append(stage).append('=').append(totals[stage.ordinal()] / frames / 1000);
+		}
+
+		return line.toString();
 	}
 
 	static void start(final Batch.Scope scope, final int views, final int count, final long[][] intervals, final long[][] totals) {
@@ -59,6 +63,8 @@ final class Reports {
 		LOGGER.info("[Cadencia] REUSE batches={} indices={}", window.batches(), window.indices());
 		LOGGER.info("[Cadencia] FRAME n={} views={} fps={} p50us={} p95us={} p99us={} maxUs={} cpuUs={}",
 			window.count(), views, Math.round(1e9 * window.count() / window.elapsed()), frame.median(), frame.p95(), frame.p99(), frame.max(), window.cpu() < 0 ? -1 : window.cpu() / window.count() / 1000);
+		LOGGER.info("[Cadencia] LATE per1000 over60Hz={} over120Hz={}", frame.late60(), frame.late120());
+		LOGGER.info("[Cadencia] SLOWEST us={} msAgo={} us{}", frame.max(), (System.nanoTime() - window.slowestEnd()) / 1_000_000, stages(window.slowest(), 1));
 		int completed = 0;
 		for (Batch.Result<Summary> result : results) {
 			Summary value = result.value();

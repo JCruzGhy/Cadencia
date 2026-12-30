@@ -24,6 +24,12 @@ final class PerformanceSuite extends Suite {
 	void write() {
 		this.at(500L, "prepare the test world", Arena::prepareWorld);
 		this.at(1_500L, "a bare platform", Arena::clear);
+		String items = System.getProperty("cadencia.itemScenes", "");
+		if (items.equals("alone")) {
+			this.include(new GalleryScenes(1));
+			return;
+		}
+
 		this.join(this.guest);
 		this.padForHost(this.host);
 		this.at(100L, "both cameras face the middle", () -> {
@@ -32,6 +38,19 @@ final class PerformanceSuite extends Suite {
 		});
 		this.at(200L, "P1 arrives", () -> Arena.holdForTeleport(0));
 		this.at(200L, "P2 arrives", () -> Arena.holdForTeleport(1));
+		switch (items) {
+			case "home" -> {
+				this.replace("house", HomeScenes::house);
+				this.replace("ranch", HomeScenes::ranch);
+			}
+			case "gallery" -> this.include(new GalleryScenes(2));
+			case "turns" -> this.include(new TurnsScenes());
+			default -> this.everywhere();
+		}
+	}
+
+	private void everywhere() {
+
 		this.scene("empty");
 		this.replace("farm", PerformanceSuite::farm);
 		this.replace("village", PerformanceSuite::village);
@@ -47,6 +66,9 @@ final class PerformanceSuite extends Suite {
 		});
 		this.replace("combat", PerformanceSuite::combat);
 		this.explosions();
+		// The crowd of Couchcraft's script, which measures it as soon as the world opens. Here Java has had minutes to warm up.
+		this.replace("warm-creatures", PerformanceSuite::crowd);
+		this.at(100L, "remove the crowd", Arena::clear);
 		this.dimensions();
 	}
 
@@ -75,6 +97,14 @@ final class PerformanceSuite extends Suite {
 	private static void farm() {
 		for (int i = 0; i < 120; i++) {
 			Arena.summon("cow", i % 12 * 2 - 11, 0, i / 12 * 2 - 9, STILL);
+		}
+	}
+
+	private static void crowd() {
+		String[] animals = {"cow", "pig", "sheep", "chicken", "horse", "wolf", "villager", "rabbit"};
+		Arena.build();
+		for (int i = 0; i < 120; i++) {
+			Arena.summon(animals[i % animals.length], i % 12 * 3 - 17, 0, i / 12 * 3 - 15, "PersistenceRequired:1b,Silent:1b");
 		}
 	}
 

@@ -21,6 +21,9 @@ sourceSets {
 	}
 }
 
+// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/iris. Never in it.
+def trialFolder = project.hasProperty("mainMods") ? "run/main" : "run/automated"
+
 loom {
 	mods {
 		"cadencia" {
@@ -39,14 +42,27 @@ loom {
 			source sourceSets.dev
 			if (project.hasProperty("profile")) {
 				vmArg "-Dcadencia.profile=true"
+				// Every pause of Java with its time, to compare with the SLOWEST lines.
+				vmArg "-Xlog:gc,safepoint:file=gc.log:time,uptime"
+			}
+			if (project.hasProperty("jvm")) {
+				// Options of Java, separated by spaces, to compare them: -Pjvm="-XX:+UseCompactObjectHeaders".
+				vmArgs project.property("jvm").toString().split(" ")
 			}
 			if (project.hasProperty("workers")) {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
 			}
+			if (project.hasProperty("itemScenes")) {
+				// home, gallery, turns, or alone: the gallery for one player.
+				vmArg "-Dcadencia.itemScenes=${project.property('itemScenes')}"
+			}
+			if (project.hasProperty("fullItems")) {
+				vmArg "-Dcadencia.fullItems=true"
+			}
 			if (project.hasProperty("disableReuse")) {
 				vmArg "-Dcadencia.disableReuse=true"
 			}
-			runDir "run/automated"
+			runDir trialFolder
 			if (project.hasProperty("trial")) {
 				def name = project.property("trial")
 				if (!(name ==~ /[A-Za-z0-9_-]+/)) {
@@ -54,7 +70,9 @@ loom {
 				}
 				vmArg "-Dcouchcraft.devWorld=Cadencia-$name"
 				vmArg "-Dcouchcraft.devSuite=performance"
-				programArgs "--width", "3840", "--height", "2160"
+				// Smaller, to compare what only costs the processor: -PtrialSize=1920x1080.
+				def size = (project.findProperty("trialSize") ?: "3840x2160").toString().split("x")
+				programArgs "--width", size[0], "--height", size[1]
 			}
 		}
 	}
@@ -85,7 +103,13 @@ def supportedMods = [
 	"maven.modrinth:sodium:${project.sodium_version}",
 	"maven.modrinth:iris:${project.iris_version}",
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
+	"maven.modrinth:entity-model-features:${project.emf_version}",
+	"maven.modrinth:entitytexturefeatures:${project.etf_version}",
 ]
+
+if (project.hasProperty("itemScenes") && !project.hasProperty("scenes")) {
+	throw new GradleException("Use -PitemScenes with -Pscenes")
+}
 
 // A trial-only script is compiled in the harness package to use its package-private helpers.
 if (project.hasProperty("scenes")) {
@@ -112,10 +136,25 @@ if (project.hasProperty("trial")) {
 	}
 	dependencies {
 		devRuntimeOnly files(harness, project.property("couchJar"))
-		file("config/mods/content.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }
-			.findAll().each { devRuntimeOnly "maven.modrinth:$it" }
+		if (!project.hasProperty("mainMods")) {
+			file("config/mods/content.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }
+				.findAll().each { devRuntimeOnly "maven.modrinth:$it" }
+		}
 	}
-	def save = file("run/automated/saves/Cadencia-${project.property('trial')}")
+	if (project.hasProperty("mainMods")) {
+		def copies = ["mods", "config", "resourcepacks", "shaderpacks"].collect { folder ->
+			tasks.register("copyMain${folder.capitalize()}", Sync) {
+				from "../Couchcraft/run/iris/$folder"
+				into "$trialFolder/$folder"
+			}
+		}
+		copies << tasks.register("copyMainOptions", Copy) {
+			from "../Couchcraft/run/iris/options.txt"
+			into trialFolder
+		}
+		tasks.named("runClient") { dependsOn copies }
+	}
+	def save = file("$trialFolder/saves/Cadencia-${project.property('trial')}")
 	tasks.named("runClient") {
 		doFirst {
 			if (save.exists()) {
@@ -128,6 +167,13 @@ if (project.hasProperty("trial")) {
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Its public API, to know when shadows are drawn: dev.cadencia.compat.iris.
+	compileOnly "maven.modrinth:iris:${project.iris_version}"
+	// Its public API, to write items at once: dev.cadencia.compat.sodium.
+	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	// The animations of creatures: dev.cadencia.compat.entity_model_features. It needs the other to compile.
+	compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -142,6 +188,10 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-params:${project.junit_version}"
 	testImplementation sourceSets.dev.output
 	testImplementation sourceSets.tools.output
+	// Only the compat tests use them, and only compatTest has them installed.
+	testCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	testCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+	testCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
 	supportedMods.each { compatMods it }
 	if (project.hasProperty("couchJar")) {
@@ -195,6 +245,8 @@ tasks.withType(Test).configureEach {
 
 test {
 	useJUnitPlatform { excludeTags "compat" }
+	// Without the mods their classes can't even be read to look for the tag.
+	exclude "dev/cadencia/compat/**"
 }
 
 // ./gradlew compatTest -> the mixins again, now with Sodium, Iris and the other supported mods installed.
@@ -216,6 +268,7 @@ check.dependsOn "compatTest"
 tasks.register("verifyTrial", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.cadencia.tools.TrialLog"
-	args file("run/automated/logs/latest.log"), project.hasProperty("profile"), project.hasProperty("scenes")
+	args file("$trialFolder/logs/latest.log"), project.hasProperty("profile"), !project.hasProperty("scenes") ? "couchcraft"
+		: project.findProperty("itemScenes") ?: "scenes"
 	mustRunAfter "runClient"
 }
