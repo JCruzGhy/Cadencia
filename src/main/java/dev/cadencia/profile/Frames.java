@@ -1,23 +1,24 @@
 package dev.cadencia.profile;
 
-import com.mojang.logging.LogUtils;
+import dev.cadencia.work.Batch;
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
 import java.util.Arrays;
 import org.jspecify.annotations.Nullable;
-import org.slf4j.Logger;
 
 /** Render thread only. A window ends before the set of views changes. */
 public final class Frames {
 	public static final boolean ENABLED = Boolean.getBoolean("cadencia.profile");
-	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final ThreadMXBean CPU = ManagementFactory.getThreadMXBean();
 	private static final Stage[] STAGES = Stage.values();
 	private static final int CAPACITY = 4096;
-	private static final long[] INTERVALS = new long[CAPACITY];
+	private static final long[][] INTERVALS = new long[5][CAPACITY];
 	private static final Object[] VIEWS = new Object[4];
 	private static final long[][] TOTALS = new long[5][STAGES.length];
 	private static final long[][] CURRENT = new long[5][STAGES.length];
+	private static long generation;
+	private static long frame;
+	private static @Nullable Window window;
 	private static long previous;
 	private static long cpuStart;
 	private static long elapsed;
@@ -45,11 +46,12 @@ public final class Frames {
 		}
 
 		inFrame = true;
+		frame++;
 		active = 0;
 		long now = System.nanoTime();
 		long delta = now - previous;
 		if (previous != 0 && delta > 0) {
-			INTERVALS[count++] = delta;
+			INTERVALS[0][count] = delta;
 			elapsed += delta;
 			long used = cpuTime();
 			if (used >= cpuStart && cpuStart >= 0) {
@@ -57,14 +59,20 @@ public final class Frames {
 			}
 
 			for (int i = 0; i <= views; i++) {
+				if (i > 0) {
+					INTERVALS[i][count] = CURRENT[i][Stage.EXTRACT.ordinal()] + CURRENT[i][Stage.RENDER.ordinal()];
+				}
+
 				for (int j = 0; j < CURRENT[i].length; j++) {
 					TOTALS[i][j] += CURRENT[i][j];
 					CURRENT[i][j] = 0;
 				}
 			}
 
+			count++;
 			if (elapsed >= 5_000_000_000L || count == CAPACITY) {
-				report();
+				window = new Window(count, elapsed, cpuStart < 0 ? -1 : cpu, orderedBatches, orderedIndices);
+				Reports.start(scope(), views, count, INTERVALS, TOTALS);
 				resetTotals();
 			}
 		}
@@ -79,6 +87,11 @@ public final class Frames {
 
 	public static void end() {
 		if (--depth == 0) {
+			if (window != null) {
+				Reports.finish(scope(), views, window);
+				window = null;
+			}
+
 			inFrame = false;
 			active = 0;
 		}
@@ -104,7 +117,7 @@ public final class Frames {
 			return 0;
 		}
 
-		resetTotals();
+		invalidate();
 		VIEWS[views++] = renderer;
 		return views;
 	}
@@ -124,7 +137,7 @@ public final class Frames {
 					Arrays.fill(values, 0);
 				}
 
-				resetTotals();
+				invalidate();
 				return;
 			}
 		}
@@ -145,21 +158,25 @@ public final class Frames {
 		}
 	}
 
-	private static void report() {
-		Arrays.sort(INTERVALS, 0, count);
-		LOGGER.info("[Cadencia] REUSE batches={} indices={}", orderedBatches, orderedIndices);
-		LOGGER.info("[Cadencia] FRAME n={} views={} fps={} p50us={} p95us={} p99us={} maxUs={} cpuUs={}",
-			count, views, Math.round(1e9 * count / elapsed), percentile(INTERVALS, count, 50) / 1000,
-			percentile(INTERVALS, count, 95) / 1000, percentile(INTERVALS, count, 99) / 1000,
-			INTERVALS[count - 1] / 1000, cpuStart < 0 ? -1 : cpu / count / 1000);
-		for (int i = 0; i <= views; i++) {
-			StringBuilder line = new StringBuilder();
-			for (Stage stage : STAGES) {
-				line.append(' ').append(stage).append('=').append(TOTALS[i][stage.ordinal()] / count / 1000);
-			}
-
-			LOGGER.info("[Cadencia] STAGES view={} avgUs{}", i, line);
+	private static void invalidate() {
+		generation++;
+		if (window != null) {
+			Reports.cancel();
+			window = null;
 		}
+
+		resetTotals();
+	}
+
+	public static void shutdown() {
+		Reports.shutdown();
+	}
+
+	private static Batch.Scope scope() {
+		return new Batch.Scope(generation, frame, "profile");
+	}
+
+	record Window(int count, long elapsed, long cpu, long batches, long indices) {
 	}
 
 	static long percentile(final long[] sorted, final int size, final int percent) {

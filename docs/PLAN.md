@@ -6,7 +6,7 @@
 
 **Es viable sacar parte del cálculo del hilo que dibuja.** Ese hilo sigue eligiendo la vista, leyendo el mundo y enviando las órdenes a la gráfica. Los demás reciben datos independientes. La meta es mantener la imagen y la respuesta de los mandos, incluso cuando los jugadores se separan.
 
-Partimos del estudio de criaturas del 29 de diciembre. Ampliamos el alcance a todo el fotograma. El proyecto es independiente de Couchcraft y de Radiante. La situación de cada versión está en [ESTADO](ESTADO.md), y lo comprobado en [CAMBIOS](CAMBIOS.md).
+Partimos del estudio de criaturas del 29 de diciembre. Ampliamos el alcance a todo el fotograma. El proyecto es independiente de Couchcraft y de Radiante. La situación de cada versión está en [ESTADO](ESTADO.md), y lo comprobado en [CAMBIOS](CAMBIOS.md). Las [mediciones de Cadencia](MEDIDAS.md) separan los resultados de estas versiones de las referencias históricas.
 
 ## El equipo y la meta
 

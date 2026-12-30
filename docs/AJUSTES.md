@@ -6,6 +6,7 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | --- | --- | --- |
 | `-Dcadencia.profile=true` | Apagado | Escribe los tiempos en `logs/latest.log` |
 | `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido y ordenación originales para comparar |
+| `-Dcadencia.workers=2` | 2 | Hilos para resumir los tiempos, entre 0 y 6. Con 0 lo hace el hilo del juego |
 
 ## Leer el registro
 
@@ -25,3 +26,7 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 Los tiempos anidados ya están incluidos en sus padres. La composición y el resto de llamadas también cuentan en FRAME. Las ventanas pueden cruzar escenas. Para compararlas usa las líneas PERF de la partida. El perfil tiene coste propio.
 
 `REUSE` cuenta los lotes transparentes que ya estaban ordenados y cuántos índices reutilizaron en la ventana. No mide tiempo ahorrado.
+
+`VIEW` mide por vista la suma de EXTRACT y RENDER en cada fotograma. Incluye ceros si la vista existe pero se oculta. No cuenta la espera entre ambas fases.
+
+`JOBS` informa del número de trabajadores configurados, de cuántas tareas acabaron a tiempo (`completed`) y de cuántas resolvió el hilo del juego (`fallback`). Los cálculos de diagnóstico usan un solo grupo para toda la pantalla. Sin perfil no se abren hilos. Esta versión no cambia de hilo la geometría.

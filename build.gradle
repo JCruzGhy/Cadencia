@@ -40,6 +40,9 @@ loom {
 			if (project.hasProperty("profile")) {
 				vmArg "-Dcadencia.profile=true"
 			}
+			if (project.hasProperty("workers")) {
+				vmArg "-Dcadencia.workers=${project.property('workers')}"
+			}
 			if (project.hasProperty("disableReuse")) {
 				vmArg "-Dcadencia.disableReuse=true"
 			}
@@ -84,10 +87,26 @@ def supportedMods = [
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 ]
 
+// A trial-only script is compiled in the harness package to use its package-private helpers.
+if (project.hasProperty("scenes")) {
+	if (!project.hasProperty("trial")) {
+		throw new GradleException("Use -Pscenes with a new -Ptrial name")
+	}
+	sourceSets.dev.java.srcDir("src/dev/scenes")
+	dependencies {
+		devCompileOnly files("../Couchcraft/build/classes/java/dev", project.property("couchJar"))
+	}
+}
+
 // Use Couchcraft's already compiled harness without adding it to the published mod.
 if (project.hasProperty("trial")) {
+	def scenes = project.hasProperty("scenes")
 	def harness = tasks.register("couchHarness", Jar) {
 		from "../Couchcraft/build/classes/java/dev", "../Couchcraft/build/resources/dev"
+		if (scenes) {
+			// Only the copy packed below changes. Suite.fromProperties constructs this script by name.
+			exclude "dev/couchcraft/dev/PerformanceSuite.class"
+		}
 		destinationDirectory = layout.buildDirectory.dir("harness")
 		archiveFileName = "couchcraft-dev.jar"
 	}
@@ -197,6 +216,6 @@ check.dependsOn "compatTest"
 tasks.register("verifyTrial", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.cadencia.tools.TrialLog"
-	args file("run/automated/logs/latest.log"), project.hasProperty("profile")
+	args file("run/automated/logs/latest.log"), project.hasProperty("profile"), project.hasProperty("scenes")
 	mustRunAfter "runClient"
 }
