@@ -12,13 +12,12 @@ public final class TrialLog {
 
 	public static void main(final String[] args) throws IOException {
 		String log = Files.readString(Path.of(args[0]));
-		List<String> scenes = Boolean.parseBoolean(args[2])
-			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions")
-			: List.of("creatures", "flying-together", "flying-apart");
-		if (Boolean.parseBoolean(args[3])) {
-			scenes = List.of("glass", "particles");
-		}
-
+		List<String> scenes = switch (args[2]) {
+			case "scenes" -> List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions");
+			case "geometry" -> List.of("glass", "particles");
+			case "home" -> List.of("house", "ranch");
+			default -> List.of("creatures", "flying-together", "flying-apart");
+		};
 		for (String scene : scenes) {
 			require(log, "PERF 2p-" + scene + " players=2");
 		}
@@ -31,7 +30,7 @@ public final class TrialLog {
 			require(log, "[Cadencia] JOBS workers=");
 		}
 
-		for (int i = 4; i < args.length; i++) {
+		for (int i = 3; i < args.length; i++) {
 			String marker = "[Cadencia] GEOMETRY kind=" + args[i] + " ";
 			if (log.lines().noneMatch(line -> line.contains(marker) && line.matches(".* used=[1-9][0-9]* .*"))) {
 				throw new IllegalStateException("No worker result consumed for " + args[i]);

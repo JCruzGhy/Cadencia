@@ -21,6 +21,9 @@ sourceSets {
 	}
 }
 
+// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/iris. Never in it.
+def trialFolder = project.hasProperty("mainMods") ? "run/main" : "run/automated"
+
 loom {
 	mods {
 		"cadencia" {
@@ -54,10 +57,14 @@ loom {
 					vmArg "-Dcadencia.${feature}=true"
 				}
 			}
+			if (project.hasProperty("itemScenes")) {
+				// home.
+				vmArg "-Dcadencia.itemScenes=${project.property('itemScenes')}"
+			}
 			if (project.hasProperty("disableReuse")) {
 				vmArg "-Dcadencia.disableReuse=true"
 			}
-			runDir "run/automated"
+			runDir trialFolder
 			if (project.hasProperty("trial")) {
 				def name = project.property("trial")
 				if (!(name ==~ /[A-Za-z0-9_-]+/)) {
@@ -98,8 +105,8 @@ def supportedMods = [
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 ]
 
-if (project.hasProperty("geometryScene") && !project.hasProperty("scenes")) {
-	throw new GradleException("Use -PgeometryScene with -Pscenes")
+if ((project.hasProperty("geometryScene") || project.hasProperty("itemScenes")) && !project.hasProperty("scenes")) {
+	throw new GradleException("Use -PgeometryScene and -PitemScenes with -Pscenes")
 }
 
 // A trial-only script is compiled in the harness package to use its package-private helpers.
@@ -127,10 +134,25 @@ if (project.hasProperty("trial")) {
 	}
 	dependencies {
 		devRuntimeOnly files(harness, project.property("couchJar"))
-		file("config/mods/content.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }
-			.findAll().each { devRuntimeOnly "maven.modrinth:$it" }
+		if (!project.hasProperty("mainMods")) {
+			file("config/mods/content.txt").readLines().collect { it.replaceFirst(/#.*/, "").strip() }
+				.findAll().each { devRuntimeOnly "maven.modrinth:$it" }
+		}
 	}
-	def save = file("run/automated/saves/Cadencia-${project.property('trial')}")
+	if (project.hasProperty("mainMods")) {
+		def copies = ["mods", "config", "resourcepacks", "shaderpacks"].collect { folder ->
+			tasks.register("copyMain${folder.capitalize()}", Sync) {
+				from "../Couchcraft/run/iris/$folder"
+				into "$trialFolder/$folder"
+			}
+		}
+		copies << tasks.register("copyMainOptions", Copy) {
+			from "../Couchcraft/run/iris/options.txt"
+			into trialFolder
+		}
+		tasks.named("runClient") { dependsOn copies }
+	}
+	def save = file("$trialFolder/saves/Cadencia-${project.property('trial')}")
 	tasks.named("runClient") {
 		doFirst {
 			if (save.exists()) {
@@ -143,6 +165,8 @@ if (project.hasProperty("trial")) {
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	// Its public API, to know when shadows are drawn: dev.cadencia.compat.iris.
+	compileOnly "maven.modrinth:iris:${project.iris_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -231,7 +255,8 @@ check.dependsOn "compatTest"
 tasks.register("verifyTrial", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.cadencia.tools.TrialLog"
-	args file("run/automated/logs/latest.log"), project.hasProperty("profile"), project.hasProperty("scenes"), project.hasProperty("geometryScene")
+	args file("$trialFolder/logs/latest.log"), project.hasProperty("profile"), !project.hasProperty("scenes") ? "couchcraft"
+		: project.hasProperty("geometryScene") ? "geometry" : project.findProperty("itemScenes") ?: "scenes"
 	if (project.hasProperty("profile") && project.hasProperty("geometryScene") && project.findProperty("workers") != "0") {
 		if (project.hasProperty("particles")) {
 			args "PARTICLES"

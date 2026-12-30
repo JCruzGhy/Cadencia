@@ -24,6 +24,7 @@ final class PerformanceSuite extends Suite {
 	void write() {
 		this.at(500L, "prepare the test world", Arena::prepareWorld);
 		this.at(1_500L, "a bare platform", Arena::clear);
+		String items = System.getProperty("cadencia.itemScenes", "");
 		this.join(this.guest);
 		this.padForHost(this.host);
 		this.at(100L, "both cameras face the middle", () -> {
@@ -36,6 +37,17 @@ final class PerformanceSuite extends Suite {
 			this.geometry();
 			return;
 		}
+
+		switch (items) {
+			case "home" -> {
+				this.replace("house", HomeScenes::house);
+				this.replace("ranch", HomeScenes::ranch);
+			}
+			default -> this.everywhere();
+		}
+	}
+
+	private void everywhere() {
 
 		this.scene("empty");
 		this.replace("farm", PerformanceSuite::farm);
