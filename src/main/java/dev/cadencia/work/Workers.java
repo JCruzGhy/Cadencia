@@ -1,0 +1,64 @@
+package dev.cadencia.work;
+
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.FutureTask;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
+import org.jspecify.annotations.Nullable;
+
+/** One budget across all views. Never block the producer for a free queue slot. */
+public final class Workers implements AutoCloseable {
+	private final @Nullable ThreadPoolExecutor executor;
+	private boolean closed;
+
+	public Workers(final int threads) {
+		if (threads < 0 || threads > 6) {
+			throw new IllegalArgumentException("Expected 0 to 6 workers");
+		}
+
+		this.executor = threads == 0 ? null : new ThreadPoolExecutor(
+			threads, threads, 30, TimeUnit.SECONDS, new ArrayBlockingQueue<>(threads * 4),
+			Thread.ofPlatform().daemon().name("Cadencia-", 1).priority(Thread.NORM_PRIORITY - 1).factory()
+		);
+		if (this.executor != null) {
+			this.executor.allowCoreThreadTimeOut(true);
+		}
+	}
+
+	boolean offer(final FutureTask<?> task) {
+		if (this.executor == null || this.closed) {
+			return false;
+		}
+
+		try {
+			this.executor.execute(task);
+			return true;
+		} catch (RejectedExecutionException full) {
+			return false;
+		}
+	}
+
+	void discard(final FutureTask<?> task) {
+		task.cancel(true);
+		if (this.executor != null) {
+			this.executor.remove(task);
+		}
+	}
+
+	boolean closed() {
+		return this.closed;
+	}
+
+	@Override
+	public void close() {
+		this.closed = true;
+		if (this.executor != null) {
+			for (Runnable waiting : this.executor.shutdownNow()) {
+				if (waiting instanceof FutureTask<?> task) {
+					task.cancel(false);
+				}
+			}
+		}
+	}
+}

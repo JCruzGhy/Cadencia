@@ -1,6 +1,6 @@
 <h1 align="center">Cadencia</h1>
 
-<p align="center"><strong>Measure client frame time across one or more Minecraft views.</strong></p>
+<p align="center"><strong>Profile client views and avoid repeated render preparation in Minecraft.</strong></p>
 <p align="center">Minecraft Java 26.4.1 · Fabric Loader 0.20.1+ · Java 25 · <a href="LICENSE">MIT</a></p>
 
 <p align="center"><a href="#setup">Setup</a> · <a href="#how-it-works">How it works</a> · <a href="#build-from-source">Build</a> · <a href="docs/PLAN.md">Plan (ES)</a></p>
@@ -12,8 +12,9 @@ Enable diagnostics with the JVM argument `-Dcadencia.profile=true`. Runs without
 
 ## How it works
 
+Cadencia reuses renderer iterables and skips redundant sorting for already ordered translucent batches. Disable both with `-Dcadencia.disableReuse=true`.
 The profiler follows each GameRenderer through extraction and drawing. See [settings](docs/AJUSTES.md) for units and nested stages.
-Only the render thread reads game state. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
+The profiler can analyze copied samples on a bounded worker pool. Set `-Dcadencia.workers=0` for synchronous reports (default 2, maximum 6). No worker starts with profiling off. Drawing and game state stay on the render thread. See [compatibility](docs/MODS.md) for tested combinations and [changes](docs/CAMBIOS.md) for measurements.
 
 ## Build from source
 

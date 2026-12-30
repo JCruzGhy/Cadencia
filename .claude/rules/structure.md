@@ -7,10 +7,12 @@
 | `src/test` | Unit tests, and every mixin on the real classes | No |
 | `src/tools` | Log checks run by the build | No |
 
-`src/main` never refers to the others. Couchcraft supplies the optional test world script.
+`src/main` never refers to the others. Couchcraft supplies the optional test world harness. Only a scenes trial compiles `src/dev/scenes` into dev to select the alternate script.
 
 ## Packages of the mod (`dev.cadencia`)
 
+- `render` contains reusable index sequences without any camera or world data.
+- `work` owns the bounded executor and ordered batches. Pass isolated snapshots, keep fallback pure and discard expired batches.
 - `profile` counts frames, views and their phases.
 - `mixin` hooks into Minecraft. Use `compat/<mod id>` for optional integrations.
 

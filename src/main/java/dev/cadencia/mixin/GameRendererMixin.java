@@ -47,8 +47,8 @@ public abstract class GameRendererMixin {
 		}
 	}
 
-	@Inject(method = "close", at = @At("HEAD"))
-	private void cadencia$close(final CallbackInfo ci) {
+	@Inject(method = {"close", "setLevel", "onResourceManagerReload"}, at = @At("HEAD"))
+	private void cadencia$invalidate(final CallbackInfo ci) {
 		if (Frames.ENABLED) {
 			Frames.forget(this);
 		}

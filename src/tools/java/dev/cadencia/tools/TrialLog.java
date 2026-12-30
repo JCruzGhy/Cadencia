@@ -5,14 +5,17 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-/** A game can exit successfully without finishing all three measurements. */
+/** A game can exit successfully without finishing all measurements. */
 public final class TrialLog {
 	private TrialLog() {
 	}
 
 	public static void main(final String[] args) throws IOException {
 		String log = Files.readString(Path.of(args[0]));
-		for (String scene : List.of("creatures", "flying-together", "flying-apart")) {
+		List<String> scenes = Boolean.parseBoolean(args[2])
+			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "dimensions")
+			: List.of("creatures", "flying-together", "flying-apart");
+		for (String scene : scenes) {
 			require(log, "PERF 2p-" + scene + " players=2");
 		}
 
@@ -21,6 +24,7 @@ public final class TrialLog {
 		if (Boolean.parseBoolean(args[1])) {
 			require(log, "[Cadencia] STAGES view=1 ");
 			require(log, "[Cadencia] STAGES view=2 ");
+			require(log, "[Cadencia] JOBS workers=");
 		}
 
 		log.lines().filter(line -> line.contains(" PERF 2p-")).forEach(System.out::println);
