@@ -27,8 +27,20 @@ A window snapshot contains copied primitive arrays. The worker sorts a private c
 
 GameRenderer.setLevel, onResourceManagerReload and close invalidate the complete profiling window. A new renderer also changes generation. Generation, frame and pass identify the batch and each piece has a view number. The owner closes obsolete batches before another view can inherit the same number. Minecraft.close shuts down the pool. Frame and view numbers are local to the profiler.
 
-Only the profiler uses workers. Moving entity submission, sorting live draw buffers or recording Vulkan commands is outside these releases.
+The first three versions only used the pool for diagnostics. Later jobs live inside one synchronous call. The caller cancels unconsumed results in finally or try-with-resources. Never move entity submission or GPU work.
 
 ## Stationary trials
 
 FramerateLimitTracker applies a 30 FPS cap after 60 seconds with the AFK option. Stationary virtual controllers can trigger it. The optional scenes script calls onInputReceived after each settling period to reset the timer without changing saved options. Check the final stages for a 33.33 ms plateau on future ports.
+
+## Particle and item experiments
+
+QuadParticleRenderState.Storage stores twelve floats per particle. The first eight describe position, quaternion and scale. The render thread checks them against each callback. Storage.forEachParticle must still run once, as Iris uses it to install per-particle IDs. Successful corners use VertexConsumer directly instead of Sodium's packed quad writer. Test both emissions with shaders.
+
+SubmitNodeStorage.drainPhases drains solid groups before translucent blocks and items. Preview distances at entry, limit the number of pending copies and verify all values before consuming the indices. The thread-local scope is nested and removed on exit. Improved transparency routes through SimpleFeatureRenderPhase and has no such sort.
+
+## Item geometry
+
+ItemModelGenerator bakes a flat item as a front, a back and one quad for each run of edge pixels, so the number of quads grows with the texture: 34 on average with vanilla's 16x and 297 with a 128x pack. getSideFaces reads only the sprite's alpha. The result is a QuadCollection shared by every view until resources reload.
+
+ItemFeatureRenderer.prepareMainSubmit writes each BakedQuad through VertexConsumer.putBakedQuad, for the picture and again for Iris's shadow pass. With Iris 1.12.5 BufferBuilder extends the entity format: iris$beforeNext runs for each vertex and fillExtendedData for each quad, which averages the UVs and computes the tangent from the vertices just written. A generated item has only six normals, so these tangents repeat. The IDs come from CapturedRenderingState at write time.

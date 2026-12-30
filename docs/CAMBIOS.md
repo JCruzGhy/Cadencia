@@ -2,6 +2,20 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.4.0-beta.1 · Partículas y transparencias
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Partículas | Se rotan cuatro esquinas por partícula en una copia de la segunda mitad de la capa. La primera mitad usa el renderizador habitual | Comparar posición, orden, UV, luz y color con Minecraft en [GeometryTest](../src/test/java/dev/cadencia/render/GeometryTest.java) |
+| Objetos y bloques | Se calculan índices a partir de distancias copiadas. El hilo del juego comprueba las distancias antes de usarlos | Empates, ceros con signo, NaN, pasadas anidadas y cambios de distancia |
+| Plazo de entrega | Se intenta recoger el resultado una vez. Si falta, el juego sigue por su ruta normal | [JobTest](../src/test/java/dev/cadencia/work/JobTest.java) con cola ocupada y tarea fallida |
+| Fotogramas lentos | `LATE` cuenta los que llegan tarde a 60 y 120 Hz. `SLOWEST` guarda las fases del peor. Las partidas con perfil escriben las pausas de Java en `gc.log` | [FramesTest](../src/test/java/dev/cadencia/profile/FramesTest.java) y la partida Close040: 106 pausas de más de 5 ms en `gc.log`, contando la carga |
+| Criaturas en caliente | La escena `warm-creatures` repite las 120 criaturas de Couchcraft tras las otras ocho | Close040: 103,6 FPS, p95 de 12,16 ms y ningún fotograma tarde a 60 Hz |
+
+Partículas y transparencias están apagadas de fábrica y no se han jugado encendidas. El trabajo sobre objetos se limita a ordenar transparencias.
+
+Close040, 30 de diciembre de 2026: las diez escenas con dos jugadores a 4K, Sodium, Iris, Complementary Reimagined y perfil. Pasan `verifyTrial` y las cuatro comprobaciones, y las dos vistas están bien en las diez capturas. También se jugó la arena de Couchcraft con [los mods principales](../../Couchcraft/docs/MODS.md#los-principales): 39,1 FPS, frente a 40,9 y 43,2 sin Cadencia. Es una sola pasada y con el equipo en uso, así que no dice si instalarla cuesta algo.
+
 ## 0.3.0-beta.1 · Infraestructura multihilo
 
 | Mejora | Cómo funciona | Comprobación |

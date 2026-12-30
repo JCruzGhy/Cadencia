@@ -63,3 +63,46 @@ Los dos clientes vieron el cráter y conservaron su dimensión esperada. Pasaron
 La GPU estuvo entre el 95 y el 98 % en estas escenas. La granja de vacas quietas y la arena mixta se diferencian en la población, la decoración, las animaciones y el movimiento. La cifra de la granja no permite aislar el coste de la IA. La muestra del Nether empieza cuando P2 ya ha llegado a una sala pequeña. No mide la transición ni el vuelo por el Nether.
 
 Los [comandos de desarrollo](../CLAUDE.md) permiten repetir la prueba con un nombre de mundo nuevo. Quedan pendientes las [sesiones largas](ESTADO.md).
+
+## Desglose del hilo que dibuja
+
+Hecho sin arrancar el juego, con las dos grabaciones de Java (JFR) que dejó Couchcraft el 29 de diciembre. Escena de 120 criaturas, dos jugadores, 4K, distancia 12, Iris y Complementary, sin Cadencia. 1876 muestras en dos ventanas de 12 segundos, 929 y 947. Cada muestra se asigna a la primera fila que coincide. Las dos grabaciones difieren como mucho 1,8 puntos en cada parte. El reparto está en el [plan](PLAN.md#dónde-está-el-coste).
+
+| Dato | Grabación 1 | Grabación 2 |
+| --- | ---: | ---: |
+| Fotograma medio | 11,22 ms | 10,94 ms |
+| Pausas de Java de más de 1 ms | 9, de 5,6 a 11,7 ms | 9, de 4,1 a 12,9 ms |
+| Tiempo total en pausas | 79 ms | 64 ms |
+| Memoria creada por el hilo que dibuja, estimada | 5,7 GB | 5,8 GB |
+
+- **Las pausas pesan en el p99.** Son 9 en unos 1080 fotogramas, casi el 1 % que mide. Falta comprobar que coinciden con los más lentos.
+- **Java aún compila al empezar a medir.** Entre 1 y 2 núcleos los primeros tres segundos y unos 0,3 después. La escena sale algo peor que en una partida larga. Cuánto, sin medir.
+- **Se siguen reconstruyendo secciones de terreno** con los dos quietos. Es un mundo recién creado, y puede ser lo que queda por cargar.
+
+## Con los mods principales
+
+30 de diciembre de 2026, sin Cadencia instalada. Es el montaje con el que se juega: [los principales de Couchcraft](../../Couchcraft/docs/MODS.md#los-principales), con Complementary Unbound r5.10.1 en *Very High*, rotrBLOCKS de 128x con hojas 3D y las criaturas de ModernArch animadas con EMF. Dos jugadores a 3840 × 2160, Vulkan, distancia 16 y simulación 12.
+
+Partida `performance` de Couchcraft, doce segundos por escena. Cambia una sola cosa cada vez. Una pasada de cada una, dos de la referencia, todas seguidas y sin nada más abierto.
+
+| | Entre criaturas | p95 | GPU | Al volver a verlas | p95 | GPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Referencia, primera | 40,9 | 30,37 | 58 % | 48,4 | 23,87 | 67 % |
+| Referencia, segunda | 43,2 | 28,84 | 60 % | 48,3 | 24,57 | 68 % |
+| rotrBLOCKS sin sus texturas de objetos | 56,3 | 23,60 | 76 % | 66,7 | 17,60 | 91 % |
+| Sin EMF ni ETF | 59,7 | 21,26 | 80 % | 64,1 | 18,45 | 88 % |
+| Sombras a 128 bloques, en vez de 192 | 46,8 | 29,88 | 56 % | 55,2 | 20,95 | 67 % |
+| Con Entity Culling 1.12.3 | 43,1 | 28,67 | 59 % | 48,8 | 23,04 | 66 % |
+| Con ImmediatelyFast 1.18.1 | 40,8 | 29,91 | 58 % | 46,6 | 24,88 | 67 % |
+
+En un bosque, ocho segundos: 65,5 FPS, y 67,0 con las sombras a 128 bloques. La gráfica al 99 % en las dos.
+
+**Caras por objeto**, contadas con el método de `ItemModelGenerator` sobre 60 objetos al azar: 34 de media con las texturas de Minecraft y 297 con las de rotrBLOCKS. Un filete, de 36 a 260. Una espada de diamante, de 66 a 466.
+
+### Desglose con estos mods
+
+Otra pasada de la referencia, grabada con JFR cada 2 ms: 40,6 FPS, 24,6 ms por fotograma y 3968 muestras del hilo que dibuja en los doce segundos de la primera escena. El reparto está en el [plan](PLAN.md#dónde-está-el-coste).
+
+- **Dentro de los objetos**, un 60 % del tiempo es de Iris: orientación, centro de la textura e identificadores de cada cara.
+- **Dentro de las animaciones de EMF**, buscar variables por su nombre pesa más que las cuentas.
+- **Se crean unos 360 MB por segundo** al dibujar, unos 9 MB por fotograma. Antes eran 5.
