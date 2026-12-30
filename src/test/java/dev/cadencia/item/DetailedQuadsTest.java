@@ -1,25 +1,17 @@
 package dev.cadencia.item;
 
+import static dev.cadencia.item.GeneratedItems.bake;
+import static dev.cadencia.item.GeneratedItems.disc;
+import static dev.cadencia.item.GeneratedItems.texture;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.mojang.blaze3d.platform.NativeImage;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.renderer.block.dispatch.BlockModelRotation;
-import net.minecraft.client.renderer.block.dispatch.ModelState;
-import net.minecraft.client.renderer.texture.SpriteContents;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.resources.metadata.animation.FrameSize;
-import net.minecraft.client.resources.model.ModelBaker;
-import net.minecraft.client.resources.model.cuboid.ItemModelGenerator;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-import net.minecraft.client.resources.model.geometry.QuadCollection;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -29,18 +21,6 @@ import org.junit.jupiter.api.Test;
 /** On what Minecraft's own generator makes. With the other mods in {@code compatTest}, that is Sodium's. */
 @Tag("mixins")
 class DetailedQuadsTest {
-	private static final ModelBaker.Interner INTERNER = new ModelBaker.Interner() {
-		@Override
-		public Vector3fc vector(final Vector3fc vector) {
-			return vector;
-		}
-
-		@Override
-		public BakedQuad.MaterialInfo materialInfo(final BakedQuad.MaterialInfo material) {
-			return material;
-		}
-	};
-
 	@Test
 	void aDetailedItemGetsSimplerSidesAndKeepsItsFrontAndBack() throws ReflectiveOperationException {
 		List<BakedQuad> full = disc(128, 0);
@@ -173,44 +153,5 @@ class DetailedQuadsTest {
 		}
 
 		return quad.direction() == other.direction();
-	}
-
-	private static List<BakedQuad> disc(final int size, final int layer) throws ReflectiveOperationException {
-		NativeImage image = new NativeImage(size, size, true);
-		for (int i = 0; i < size * size; i++) {
-			double x = i % size + 0.5 - size / 2.0;
-			double y = i / size + 0.5 - size / 2.0;
-			image.setPixel(i % size, i / size, x * x + y * y < size * size / 5.0 ? 0xFFFFFFFF : 0);
-		}
-
-		return bake(image, layer);
-	}
-
-	/** A drawing of that size, each of its dots as many texels wide as {@code scale}. */
-	private static NativeImage texture(final int size, final int scale) {
-		NativeImage image = new NativeImage(size * scale, size * scale, true);
-		for (int y = 0; y < size * scale; y++) {
-			for (int x = 0; x < size * scale; x++) {
-				int dotX = x / scale;
-				int dotY = y / scale;
-				image.setPixel(x, y, dotX + dotY > 6 && dotX * dotY % 7 != 3 ? 0xFFFFFFFF : 0);
-			}
-		}
-
-		return image;
-	}
-
-	private static List<BakedQuad> bake(final NativeImage image, final int layer) throws ReflectiveOperationException {
-		SpriteContents contents = new SpriteContents(Identifier.withDefaultNamespace("test"), new FrameSize(image.getWidth(), image.getHeight()), image);
-		TextureAtlasSprite sprite = new TextureAtlasSprite(Identifier.withDefaultNamespace("items"), contents, 1024, 1024, 0, 0, 0) {
-		};
-		BakedQuad.MaterialInfo material = new BakedQuad.MaterialInfo(sprite, null, null, null, null, layer, null, 0);
-		QuadCollection.Builder builder = new QuadCollection.Builder();
-		Method bake = ItemModelGenerator.class.getDeclaredMethod(
-			"bakeExtrudedSprite", QuadCollection.Builder.class, ModelBaker.Interner.class, ModelState.class, BakedQuad.MaterialInfo.class, int.class
-		);
-		bake.setAccessible(true);
-		bake.invoke(null, builder, INTERNER, BlockModelRotation.IDENTITY, material, layer);
-		return builder.build().getAll();
 	}
 }

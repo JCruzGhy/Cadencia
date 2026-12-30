@@ -53,7 +53,7 @@ loom {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
 			}
 			if (project.hasProperty("itemScenes")) {
-				// home, gallery, or alone: the gallery for one player.
+				// home, gallery, turns, or alone: the gallery for one player.
 				vmArg "-Dcadencia.itemScenes=${project.property('itemScenes')}"
 			}
 			if (project.hasProperty("fullItems")) {
@@ -70,7 +70,9 @@ loom {
 				}
 				vmArg "-Dcouchcraft.devWorld=Cadencia-$name"
 				vmArg "-Dcouchcraft.devSuite=performance"
-				programArgs "--width", "3840", "--height", "2160"
+				// Smaller, to compare what only costs the processor: -PtrialSize=1920x1080.
+				def size = (project.findProperty("trialSize") ?: "3840x2160").toString().split("x")
+				programArgs "--width", size[0], "--height", size[1]
 			}
 		}
 	}
@@ -165,6 +167,8 @@ dependencies {
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	// Its public API, to know when shadows are drawn: dev.cadencia.compat.iris.
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
+	// Its public API, to write items at once: dev.cadencia.compat.sodium.
+	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -179,6 +183,8 @@ dependencies {
 	testImplementation "org.junit.jupiter:junit-jupiter-params:${project.junit_version}"
 	testImplementation sourceSets.dev.output
 	testImplementation sourceSets.tools.output
+	// Only the compat tests use them, and only compatTest has them installed.
+	testCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
 
 	supportedMods.each { compatMods it }
 	if (project.hasProperty("couchJar")) {

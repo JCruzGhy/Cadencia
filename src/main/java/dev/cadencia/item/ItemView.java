@@ -52,7 +52,8 @@ public final class ItemView {
 	}
 
 	/** The faces to write. Only valid until the next call. */
-	public static List<BakedQuad> choose(final ItemFeatureRenderer.Submit submit, final List<BakedQuad> all) {
+	public static List<BakedQuad> choose(final ItemFeatureRenderer.Submit submit) {
+		List<BakedQuad> all = submit.quads();
 		if (!simpler || !(all instanceof DetailedQuads quads)) {
 			return all;
 		}

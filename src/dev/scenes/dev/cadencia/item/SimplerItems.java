@@ -8,4 +8,8 @@ public final class SimplerItems {
 	public static void use(final boolean simpler) {
 		ItemView.simpler = simpler;
 	}
+
+	public static void group(final boolean together) {
+		ItemGroups.enabled = together;
+	}
 }

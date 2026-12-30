@@ -7,6 +7,10 @@ public final class IrisShadows {
 	private IrisShadows() {
 	}
 
+	public static boolean hasShaderPack() {
+		return IrisApi.getInstance().isShaderPackInUse();
+	}
+
 	public static boolean areBeingDrawn() {
 		return IrisApi.getInstance().isRenderingShadowPass();
 	}

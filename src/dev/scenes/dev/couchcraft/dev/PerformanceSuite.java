@@ -44,6 +44,7 @@ final class PerformanceSuite extends Suite {
 				this.replace("ranch", HomeScenes::ranch);
 			}
 			case "gallery" -> this.include(new GalleryScenes(2));
+			case "turns" -> this.include(new TurnsScenes());
 			default -> this.everywhere();
 		}
 	}

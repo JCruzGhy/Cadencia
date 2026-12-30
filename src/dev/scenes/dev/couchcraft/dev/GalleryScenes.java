@@ -1,5 +1,6 @@
 package dev.couchcraft.dev;
 
+import dev.cadencia.compat.FastItemsSwitch;
 import dev.cadencia.item.SimplerItems;
 import java.util.List;
 import java.util.Locale;
@@ -58,9 +59,16 @@ final class GalleryScenes extends Steps {
 	}
 
 	private void picture(final String name, final boolean simpler, final long settling) {
-		this.at(100L, name, () -> SimplerItems.use(simpler));
+		this.at(100L, name, () -> improve(simpler));
 		this.capture(settling, name);
-		this.at(700L, name + " is taken", () -> SimplerItems.use(true));
+		this.at(700L, name + " is taken", () -> improve(true));
+	}
+
+	/** Everything Cadencia does with items, or nothing. */
+	private static void improve(final boolean on) {
+		SimplerItems.use(on);
+		SimplerItems.group(on);
+		FastItemsSwitch.use(on);
 	}
 
 	private void hang() {
