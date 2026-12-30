@@ -47,6 +47,9 @@ final class PerformanceSuite extends Suite {
 		});
 		this.replace("combat", PerformanceSuite::combat);
 		this.explosions();
+		// The crowd of Couchcraft's script, which measures it as soon as the world opens. Here Java has had minutes to warm up.
+		this.replace("warm-creatures", PerformanceSuite::crowd);
+		this.at(100L, "remove the crowd", Arena::clear);
 		this.dimensions();
 	}
 
@@ -75,6 +78,14 @@ final class PerformanceSuite extends Suite {
 	private static void farm() {
 		for (int i = 0; i < 120; i++) {
 			Arena.summon("cow", i % 12 * 2 - 11, 0, i / 12 * 2 - 9, STILL);
+		}
+	}
+
+	private static void crowd() {
+		String[] animals = {"cow", "pig", "sheep", "chicken", "horse", "wolf", "villager", "rabbit"};
+		Arena.build();
+		for (int i = 0; i < 120; i++) {
+			Arena.summon(animals[i % animals.length], i % 12 * 3 - 17, 0, i / 12 * 3 - 15, "PersistenceRequired:1b,Silent:1b");
 		}
 	}
 

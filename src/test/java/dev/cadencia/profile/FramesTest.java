@@ -14,6 +14,13 @@ class FramesTest {
 	}
 
 	@Test
+	void onlyFramesOverTheBudgetAreLate() {
+		long[] values = {8_000_000, 8_333_333, 9_000_000, 17_000_000};
+		assertEquals(500, Frames.late(values, 120));
+		assertEquals(250, Frames.late(values, 60));
+	}
+
+	@Test
 	void twoViewsKeepTheirSlotsAcrossExtractionAndDrawing() {
 		Object first = new Object();
 		Object second = new Object();

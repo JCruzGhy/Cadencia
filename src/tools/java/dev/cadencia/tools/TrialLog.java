@@ -13,7 +13,7 @@ public final class TrialLog {
 	public static void main(final String[] args) throws IOException {
 		String log = Files.readString(Path.of(args[0]));
 		List<String> scenes = Boolean.parseBoolean(args[2])
-			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "dimensions")
+			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions")
 			: List.of("creatures", "flying-together", "flying-apart");
 		for (String scene : scenes) {
 			require(log, "PERF 2p-" + scene + " players=2");

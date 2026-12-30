@@ -27,6 +27,9 @@ public final class Frames {
 	private static int views;
 	private static long orderedBatches;
 	private static long orderedIndices;
+	private static final long[] SLOWEST = new long[STAGES.length];
+	private static long slowest;
+	private static long slowestEnd;
 
 	private static int active;
 	private static boolean inFrame;
@@ -58,6 +61,13 @@ public final class Frames {
 				cpu += used - cpuStart;
 			}
 
+			boolean slow = delta > slowest;
+			if (slow) {
+				slowest = delta;
+				slowestEnd = now;
+				Arrays.fill(SLOWEST, 0);
+			}
+
 			for (int i = 0; i <= views; i++) {
 				if (i > 0) {
 					INTERVALS[i][count] = CURRENT[i][Stage.EXTRACT.ordinal()] + CURRENT[i][Stage.RENDER.ordinal()];
@@ -65,13 +75,17 @@ public final class Frames {
 
 				for (int j = 0; j < CURRENT[i].length; j++) {
 					TOTALS[i][j] += CURRENT[i][j];
+					if (slow) {
+						SLOWEST[j] += CURRENT[i][j];
+					}
+
 					CURRENT[i][j] = 0;
 				}
 			}
 
 			count++;
 			if (elapsed >= 5_000_000_000L || count == CAPACITY) {
-				window = new Window(count, elapsed, cpuStart < 0 ? -1 : cpu, orderedBatches, orderedIndices);
+				window = new Window(count, elapsed, cpuStart < 0 ? -1 : cpu, orderedBatches, orderedIndices, SLOWEST.clone(), slowestEnd);
 				Reports.start(scope(), views, count, INTERVALS, TOTALS);
 				resetTotals();
 			}
@@ -153,6 +167,7 @@ public final class Frames {
 		orderedIndices = 0;
 		elapsed = 0;
 		cpu = 0;
+		slowest = 0;
 		for (long[] values : TOTALS) {
 			Arrays.fill(values, 0);
 		}
@@ -176,10 +191,17 @@ public final class Frames {
 		return new Batch.Scope(generation, frame, "profile");
 	}
 
-	record Window(int count, long elapsed, long cpu, long batches, long indices) {
+	/** The stages of the slowest frame are those of all its views together. */
+	record Window(int count, long elapsed, long cpu, long batches, long indices, long[] slowest, long slowestEnd) {
 	}
 
 	static long percentile(final long[] sorted, final int size, final int percent) {
 		return sorted[(size * percent + 99) / 100 - 1];
+	}
+
+	/** Out of a thousand, how many took longer than a screen of these hertz waits for. */
+	static long late(final long[] sorted, final int hertz) {
+		long budget = 1_000_000_000L / hertz;
+		return Arrays.stream(sorted).filter(interval -> interval > budget).count() * 1000 / sorted.length;
 	}
 }

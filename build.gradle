@@ -39,6 +39,12 @@ loom {
 			source sourceSets.dev
 			if (project.hasProperty("profile")) {
 				vmArg "-Dcadencia.profile=true"
+				// Every pause of Java with its time, to compare with the SLOWEST lines.
+				vmArg "-Xlog:gc,safepoint:file=gc.log:time,uptime"
+			}
+			if (project.hasProperty("jvm")) {
+				// Options of Java, separated by spaces, to compare them: -Pjvm="-XX:+UseCompactObjectHeaders".
+				vmArgs project.property("jvm").toString().split(" ")
 			}
 			if (project.hasProperty("workers")) {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
