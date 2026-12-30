@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.device.GpuSurface;
 import dev.cadencia.profile.Frames;
 import dev.cadencia.profile.Stage;
+import dev.cadencia.work.ClientWork;
 import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,6 +20,8 @@ public abstract class MinecraftMixin {
 		if (Frames.ENABLED) {
 			Frames.shutdown();
 		}
+
+		ClientWork.POOL.close();
 	}
 
 	@WrapMethod(method = "renderFrame")

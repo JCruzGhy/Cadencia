@@ -15,6 +15,10 @@ public final class TrialLog {
 		List<String> scenes = Boolean.parseBoolean(args[2])
 			? List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions")
 			: List.of("creatures", "flying-together", "flying-apart");
+		if (Boolean.parseBoolean(args[3])) {
+			scenes = List.of("glass", "particles");
+		}
+
 		for (String scene : scenes) {
 			require(log, "PERF 2p-" + scene + " players=2");
 		}
@@ -25,6 +29,13 @@ public final class TrialLog {
 			require(log, "[Cadencia] STAGES view=1 ");
 			require(log, "[Cadencia] STAGES view=2 ");
 			require(log, "[Cadencia] JOBS workers=");
+		}
+
+		for (int i = 4; i < args.length; i++) {
+			String marker = "[Cadencia] GEOMETRY kind=" + args[i] + " ";
+			if (log.lines().noneMatch(line -> line.contains(marker) && line.matches(".* used=[1-9][0-9]* .*"))) {
+				throw new IllegalStateException("No worker result consumed for " + args[i]);
+			}
 		}
 
 		log.lines().filter(line -> line.contains(" PERF 2p-")).forEach(System.out::println);

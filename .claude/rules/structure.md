@@ -11,7 +11,7 @@
 
 ## Packages of the mod (`dev.cadencia`)
 
-- `render` contains reusable index sequences without any camera or world data.
+- `render` prepares corner positions and sorting indices. Only detached arrays go to workers.
 - `work` owns the bounded executor and ordered batches. Pass isolated snapshots, keep fallback pure and discard expired batches.
 - `profile` counts frames, views and their phases.
 - `mixin` hooks into Minecraft. Use `compat/<mod id>` for optional integrations.

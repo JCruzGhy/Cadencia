@@ -87,7 +87,7 @@ public final class Frames {
 			if (elapsed >= 5_000_000_000L || count == CAPACITY) {
 				window = new Window(count, elapsed, cpuStart < 0 ? -1 : cpu, orderedBatches, orderedIndices, SLOWEST.clone(), slowestEnd);
 				Reports.start(scope(), views, count, INTERVALS, TOTALS);
-				resetTotals();
+				resetTotals(true);
 			}
 		}
 
@@ -161,7 +161,8 @@ public final class Frames {
 		CURRENT[active][stage.ordinal()] += System.nanoTime() - start;
 	}
 
-	private static void resetTotals() {
+	private static void resetTotals(final boolean report) {
+		RenderJobs.reset(report);
 		count = 0;
 		orderedBatches = 0;
 		orderedIndices = 0;
@@ -180,11 +181,11 @@ public final class Frames {
 			window = null;
 		}
 
-		resetTotals();
+		resetTotals(false);
 	}
 
 	public static void shutdown() {
-		Reports.shutdown();
+		Reports.cancel();
 	}
 
 	private static Batch.Scope scope() {

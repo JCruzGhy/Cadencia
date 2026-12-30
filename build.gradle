@@ -49,6 +49,11 @@ loom {
 			if (project.hasProperty("workers")) {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
 			}
+			["particles", "items", "geometryScene"].each { feature ->
+				if (project.hasProperty(feature)) {
+					vmArg "-Dcadencia.${feature}=true"
+				}
+			}
 			if (project.hasProperty("disableReuse")) {
 				vmArg "-Dcadencia.disableReuse=true"
 			}
@@ -92,6 +97,10 @@ def supportedMods = [
 	"maven.modrinth:iris:${project.iris_version}",
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 ]
+
+if (project.hasProperty("geometryScene") && !project.hasProperty("scenes")) {
+	throw new GradleException("Use -PgeometryScene with -Pscenes")
+}
 
 // A trial-only script is compiled in the harness package to use its package-private helpers.
 if (project.hasProperty("scenes")) {
@@ -222,6 +231,14 @@ check.dependsOn "compatTest"
 tasks.register("verifyTrial", JavaExec) {
 	classpath = sourceSets.tools.runtimeClasspath
 	mainClass = "dev.cadencia.tools.TrialLog"
-	args file("run/automated/logs/latest.log"), project.hasProperty("profile"), project.hasProperty("scenes")
+	args file("run/automated/logs/latest.log"), project.hasProperty("profile"), project.hasProperty("scenes"), project.hasProperty("geometryScene")
+	if (project.hasProperty("profile") && project.hasProperty("geometryScene") && project.findProperty("workers") != "0") {
+		if (project.hasProperty("particles")) {
+			args "PARTICLES"
+		}
+		if (project.hasProperty("items")) {
+			args "ITEMS"
+		}
+	}
 	mustRunAfter "runClient"
 }
