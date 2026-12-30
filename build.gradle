@@ -103,6 +103,8 @@ def supportedMods = [
 	"maven.modrinth:sodium:${project.sodium_version}",
 	"maven.modrinth:iris:${project.iris_version}",
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
+	"maven.modrinth:entity-model-features:${project.emf_version}",
+	"maven.modrinth:entitytexturefeatures:${project.etf_version}",
 ]
 
 if (project.hasProperty("itemScenes") && !project.hasProperty("scenes")) {
@@ -169,6 +171,9 @@ dependencies {
 	compileOnly "maven.modrinth:iris:${project.iris_version}"
 	// Its public API, to write items at once: dev.cadencia.compat.sodium.
 	compileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	// The animations of creatures: dev.cadencia.compat.entity_model_features. It needs the other to compile.
+	compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+	compileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -185,6 +190,8 @@ dependencies {
 	testImplementation sourceSets.tools.output
 	// Only the compat tests use them, and only compatTest has them installed.
 	testCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	testCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
+	testCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 
 	supportedMods.each { compatMods it }
 	if (project.hasProperty("couchJar")) {
@@ -238,6 +245,8 @@ tasks.withType(Test).configureEach {
 
 test {
 	useJUnitPlatform { excludeTags "compat" }
+	// Without the mods their classes can't even be read to look for the tag.
+	exclude "dev/cadencia/compat/**"
 }
 
 // ./gradlew compatTest -> the mixins again, now with Sodium, Iris and the other supported mods installed.

@@ -14,7 +14,7 @@
 - `render` contains reusable index sequences without any camera or world data.
 - `work` owns the bounded executor and ordered batches. Pass isolated snapshots, keep fallback pure and discard expired batches.
 - `item` gives flat items simpler sides, and chooses which faces to write by their size on the screen.
-- `compat` holds the only calls to other mods. `ShadowPass` asks Iris, through its public API, whether shadows are being drawn.
+- `compat` holds the only calls to other mods, each in a package named by its mod ID. The classes right in `compat` can be used without them: `ShadowPass` asks Iris whether shadows are being drawn, and `FastItems` writes items through Sodium. Only their public APIs.
 - `profile` counts frames, views and their phases.
 - `mixin` hooks into Minecraft. Use `compat/<mod id>` for optional integrations.
 

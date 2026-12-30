@@ -14,6 +14,7 @@ class CompatModsTest {
 		assertTrue(loader.isModLoaded("iris"));
 		assertTrue(loader.isModLoaded("sodium"));
 		assertTrue(loader.isModLoaded("fabric-api"));
+		assertTrue(loader.isModLoaded("entity_model_features"));
 		if (Boolean.getBoolean("cadencia.expectCouch")) {
 			assertTrue(loader.isModLoaded("couchcraft"));
 		}
