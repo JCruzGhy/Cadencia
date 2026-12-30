@@ -163,6 +163,7 @@ public final class Frames {
 
 	private static void resetTotals(final boolean report) {
 		ItemCounts.reset(report ? count : 0);
+		BuilderCounts.reset(report ? count : 0);
 		count = 0;
 		orderedBatches = 0;
 		orderedIndices = 0;
