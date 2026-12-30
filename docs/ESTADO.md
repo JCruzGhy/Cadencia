@@ -21,7 +21,7 @@ De cerca, ni un píxel distinto. De lejos cambian algunos bordes, un píxel como
 
 ## Hasta aquí
 
-Las tres primeras versiones están en GitHub. La 0.4.0 y la 0.5.0, en sus ramas y sin subir. El envío a la GPU sigue en el hilo del juego.
+Las cinco primeras versiones están en GitHub, cada una en su rama y con su tag. El envío a la GPU sigue en el hilo del juego.
 
 - [x] 0.1.0 · Tiempo de CPU y fotograma, fases anidadas y vistas.
 - [x] 0.2.0 · Reutilización de índices y recorridos de renderizadores.
