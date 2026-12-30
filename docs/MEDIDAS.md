@@ -166,3 +166,35 @@ Galería con el tiempo parado: ocho objetos a ocho distancias, de 2,5 a 34 bloqu
 Son dos centésimas, menos de lo que cambian dos pasadas iguales. Aquí la gráfica está al 99 %, así que lo que cuenta es el tiempo de dibujar, no los FPS.
 
 **Y puede que hagan daño.** En la escena de los cristales, 84,4 FPS sin ellos y 81,3 con ellos. En tres de las siete pasadas con ellos hubo un parón de unos 0,3 segundos, y en ninguna de las seis sin ellos. No se buscó la causa.
+
+## La 0.6.0 contra la 0.5.0
+
+30 de diciembre de 2026. Dos jugadores a 3840 × 2160 con los mods principales. Tres pasadas con el archivo de cada versión, alternadas, sin perfil. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | 0.5.0 | 49,9 | 20,05 | 25,17 | 29,79 | 67 % |
+| | **0.6.0** | **55,5** | **18,03** | 23,85 | 28,69 | 75 % |
+| Al volver a verlas | 0.5.0 | 58,3 | 17,18 | 20,41 | 25,24 | 79 % |
+| | **0.6.0** | **66,2** | **15,11** | 17,78 | 21,09 | 92 % |
+
+- **Baja 2,0 y 2,1 ms.** Se pedía 1. Entre criaturas: 49,2, 49,5 y 51,0 FPS con la 0.5.0, y 55,1, 55,0 y 56,4 con la 0.6.0.
+- **La 0.5.0 salió aquí algo más lenta** que en su propia tanda, 49,9 en vez de 51,5. Por eso se comparan pasadas alternadas y no números de tandas distintas.
+- **Con perfil**, los objetos bajan de 1,8 a 0,6 ms en la casa y de 0,7 a 0,2 en la granja. En FPS no se nota, porque manda la gráfica: 89,5 y 65,1 en una pasada.
+
+### Cada mejora por separado
+
+Escena `turns`: 120 criaturas quietas y 60 objetos, a 1920 × 1080 para que mande el procesador. En la misma partida, 8 turnos de segundo y medio de cada una, de ida y vuelta.
+
+| | Media | Ahorro |
+| --- | ---: | ---: |
+| Ninguna | 11,23 ms | |
+| Las dos de objetos | 10,22 | 1,0 |
+| Las animaciones | 10,82 | 0,4 |
+| Todas | **9,88** | **1,35** |
+
+El margen de las animaciones, comparando turno con turno, es de ± 0,1 ms.
+
+### La imagen
+
+Galería con todo encendido y todo apagado. Sin shaders y de cerca, cero píxeles distintos. Con shaders, 155 y 132 píxeles cambian más de 32 niveles, y 109 entre dos fotos iguales.

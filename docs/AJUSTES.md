@@ -5,7 +5,8 @@ Los ajustes se pasan como argumentos de Java antes de arrancar. No hay menú ni 
 | Argumento | Por defecto | Para qué sirve |
 | --- | --- | --- |
 | `-Dcadencia.profile=true` | Apagado | Escribe los tiempos en `logs/latest.log` |
-| `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido y ordenación originales para comparar |
+| `-Dcadencia.disableReuse=true` | Apagado | Vuelve al recorrido, la ordenación, los grupos de objetos y las variables de animación originales, para comparar |
+| `-Dcadencia.disableFastItems=true` | Apagado | Con shaders, escribe los objetos valor a valor, como sin Cadencia, para comparar |
 | `-Dcadencia.fullItems=true` | Apagado | Dibuja los objetos con todas sus caras, como Minecraft, para comparar |
 | `-Dcadencia.workers=2` | 2 | Hilos para resumir los tiempos, entre 0 y 6. Con 0 lo hace el hilo del juego |
 
@@ -31,6 +32,8 @@ Los tiempos anidados ya están incluidos en sus padres. La composición y el res
 `SLOWEST` es el fotograma más lento de la ventana, con sus fases sumadas para todas las vistas. `msAgo` dice cuánto hace que terminó, contando desde la hora de la línea. En las partidas de desarrollo, `run/automated/gc.log` guarda la hora de cada pausa de Java. Si coinciden, la causa es la memoria. Una pausa alarga la fase en la que cae.
 
 `ITEMS` dice cuántas capas de objetos se escriben por fotograma y con cuántas caras, en la imagen (`PICTURE`) y en las sombras (`SHADOWS`), sumando a todos los jugadores. Una capa es una textura: un objeto normal tiene una y una poción, dos. Su tiempo es la fase ITEMS, que ya está dentro de PREPARE.
+
+`BUILDERS` dice, por cada tipo de cosa, cuántas veces por fotograma se empieza a escribir (`opened`) y cuántas harían falta (`draws`). Si el primero es mucho mayor, algo llega mezclado.
 
 `REUSE` cuenta los lotes transparentes que ya estaban ordenados y cuántos índices reutilizaron en la ventana. No mide tiempo ahorrado.
 

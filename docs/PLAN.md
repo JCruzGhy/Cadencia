@@ -12,7 +12,7 @@ aliviar. En un bosque vais a 66 con la gráfica al 99 %, y ahí no puede hacer n
 | Qué hacer | Cuánto podría dar entre criaturas | Dónde |
 | --- | --- | --- |
 | 1. **Objetos con texturas de 128x**: menos caras donde no se ven | **Hecho: 4,4 ms de 24. De 42 a 52 FPS** | Cadencia 0.5.0 |
-| 2. **Animaciones de criaturas**, de EMF, sin quitarlas | Una parte de sus 7 ms | Primero sus ajustes. Luego, Cadencia |
+| 2. **Escribir objetos y animar criaturas** sin repetir trabajo | **Hecho: 2,0 ms de 20. De 50 a 55 FPS** | Cadencia 0.6.0 |
 | 3. **Sombras**: un tercio del fotograma | 2,4 ms solo con acercarlas a 128 bloques | Ajuste del shader. Luego, Cadencia |
 | 4. Tirones y pausas de Java | Sin medir con este montaje | Ajustes |
 
@@ -69,8 +69,8 @@ De ese tiempo, más de la mitad es de Iris, que por cada cara vuelve a calcular 
 | 0.4.0 | El diagnóstico de fotogramas lentos | Hecha |
 | Sin versión | Ajustes que no piden programar | Lo dice la tabla de [MEDIDAS](MEDIDAS.md#con-los-mods-principales) |
 | 0.5.0 | Objetos. Lados sencillos en las sombras y de lejos, y sin las caras de atrás | Hecha: baja 4,4 ms en la arena, y de cerca no cambia ningún píxel |
-| 0.6.0 | Escribir objetos y modelos sin recalcular lo que no cambia | Baja al menos 1 ms más, con Iris y sin él |
-| 0.7.0 | Sombras: no elegir ni extraer dos veces lo mismo | Baja al menos 1 ms, con las mismas sombras |
+| 0.6.0 | Escribir objetos y animar criaturas sin repetir trabajo | Hecha: baja 2,0 ms en la arena, con la misma imagen |
+| **0.7.0** | Sombras: no elegir ni extraer dos veces lo mismo | Baja al menos 1 ms, con las mismas sombras |
 | Después | Repartir entre hilos lo que quede de objetos y modelos | Sigue mandando el procesador |
 
 Quitar trabajo va antes que repartirlo: no necesita copias, esperas ni otro hilo.
@@ -108,10 +108,12 @@ Hecha. Qué hace y qué cambió respecto a lo pensado, en [CAMBIOS](CAMBIOS.md#0
 
 ### 0.6.0 · No recalcular
 
-- [ ] Para cada cara, calcular una vez su orientación y su centro de textura, y girar solo las que hagan falta. Hay que respetar el formato de Iris, que cambia entre versiones: va en
-  `compat/iris`, y si no lo reconoce, el camino normal.
-- [ ] Ver si la imagen y la sombra de un jugador escriben los mismos vértices. Si es así, escribirlos una vez.
-- [ ] Lo mismo con los modelos de EMF, con las mismas animaciones y los mismos ojos. Es LGPL: se lee, no se copia.
+Hecha. Qué hace y en qué cambió, en [CAMBIOS](CAMBIOS.md#060-beta1--no-recalcular).
+
+- [x] Objetos por el camino rápido con shaders, y juntos los del mismo material.
+- [x] Las variables de las animaciones de EMF, una vez por animación.
+- [x] Ver si la imagen y la sombra escriben lo mismo: no. Iris gira las posiciones antes.
+- [ ] Los modelos de las criaturas, unos 3,8 ms: ya van por el camino rápido y con un cuaderno por dibujo. Lo que queda es calcular cada pieza, y no se ha encontrado nada que sobre.
 
 ### 0.7.0 · Sombras
 

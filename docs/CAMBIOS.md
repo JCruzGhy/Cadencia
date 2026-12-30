@@ -2,6 +2,23 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.6.0-beta.1 · No recalcular
+
+Nada de esto cambia la imagen: se escribe lo mismo con menos trabajo.
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Objetos con shaders | Iris cambia el formato antes de que Sodium lo mire, y Sodium deja los objetos en el camino más lento, valor a valor. Ahora cada objeto se escribe de una vez por la API pública de Sodium, con el traductor que Iris ya pone ahí para las criaturas | [ItemWriterTest](../src/test/java/dev/cadencia/compat/ItemWriterTest.java): los mismos bytes que Minecraft |
+| Objetos del mismo material, juntos | Minecraft ya lo hace con las criaturas. Los objetos llegaban mezclados, y entre criaturas se empezaba a escribir 80 veces por fotograma para 8 dibujos | [ItemGroupsTest](../src/test/java/dev/cadencia/item/ItemGroupsTest.java). `BUILDERS`: ahora, una por dibujo |
+| Variables de las animaciones, con EMF | Cada animación lee y escribe decenas de variables, y EMF pedía la tabla entera a la criatura en cada una. Ahora, una vez por animación | [AnimationVariablesTest](../src/test/java/dev/cadencia/compat/entity_model_features/AnimationVariablesTest.java), y 58,7 millones de consultas en una partida, todas iguales |
+| Medir por turnos | La escena `turns` enciende y apaga cada mejora en la misma partida, para ver décimas | [Medidas](MEDIDAS.md#la-060-contra-la-050) |
+
+**Distinto del plan.** Se pensaba recordar la orientación de cada cara. No hizo falta: el coste estaba en el camino lento, y no en la cuenta. Y la imagen y la sombra no se pueden escribir una sola vez, porque Iris gira las posiciones de la sombra antes de escribirlas.
+
+Se apagan con `-Dcadencia.disableFastItems=true` y `-Dcadencia.disableReuse=true`. Si Sodium, Iris o EMF no están, o EMF es otra versión, cada cosa va como siempre.
+
+Jugado el 30 de diciembre de 2026: la arena de Couchcraft, la casa, la granja, la galería y los turnos, con dos jugadores. La galería también con uno y sin Sodium ni Iris, antes y después de recargar los recursos.
+
 ## 0.5.0-beta.1 · Objetos
 
 Minecraft le pone a un objeto plano una cara por cada trozo de borde: unas 300 con texturas de 128x. Cadencia escribe solo las que hacen falta. Delante y detrás no cambian nunca.
