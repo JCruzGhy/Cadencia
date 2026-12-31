@@ -18,13 +18,14 @@ final class TurnsScenes extends Steps {
 	/** Java compiles what it runs often, so the first seconds are slower whatever is on. */
 	private static final long WARM_UP = 15_000L;
 
-	private record Turn(String name, boolean groups, boolean fast, boolean variables) {
+	private record Turn(String name, boolean items, boolean variables, boolean results) {
 	}
 
 	@Override
 	void write() {
 		List<Turn> turns = List.of(
-			new Turn("none", false, false, false), new Turn("items", true, true, false), new Turn("animations", false, false, true), new Turn("all", true, true, true)
+			new Turn("none", false, false, false), new Turn("items", true, false, false), new Turn("animations", false, true, false),
+			new Turn("once", false, true, true), new Turn("all", true, true, true)
 		);
 		this.at(1_200L, "a crowd that stands still", TurnsScenes::gather);
 		this.at(1_000L, "wait for it", () -> Harness.holdUntilStable("the crowd", 90_000L));
@@ -47,9 +48,9 @@ final class TurnsScenes extends Steps {
 
 	private static void use(final Turn turn) {
 		Minecraft.getInstance().getFramerateLimitTracker().onInputReceived();
-		SimplerItems.group(turn.groups());
-		FastItemsSwitch.use(turn.fast());
-		AnimationSwitch.use(turn.variables());
+		SimplerItems.group(turn.items());
+		FastItemsSwitch.use(turn.items());
+		AnimationSwitch.use(turn.variables(), turn.results());
 	}
 
 	private static void gather() {

@@ -3,6 +3,6 @@
 	"package": "dev.cadencia.compat.entity_model_features.mixin",
 	"plugin": "dev.cadencia.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["ASMAnimationHandlerMixin", "EMFMathMixin"],
+	"client": ["ASMAnimationHandlerMixin", "EMFEntityRenderStateViaReferenceMixin", "EMFMathMixin"],
 	"injectors": {"defaultRequire": 0}
 }
