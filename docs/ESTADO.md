@@ -16,7 +16,7 @@ La combinación completa de Couchcraft, 114 mods, había bajado mucho los FPS. *
 
 Ningún mod tiene la culpa: se van sumando. [De dónde sale](PLAN.md#de-dónde-sale-la-regresión) y [lo medido](MEDIDAS.md#la-080-contra-la-060).
 
-**La 0.6.1, la 0.7.0 y la 0.8.0, hechas** y jugadas con el guion: [qué hacen](CAMBIOS.md#080-beta1--sombras). En `Couchcraft/run/completo` está instalada la 0.6.0. **Por decidir:** cambiarla por la 0.8.0.
+**La 0.6.1, la 0.7.0 y la 0.8.0, hechas** y jugadas con el guion: [qué hacen](CAMBIOS.md#080-beta1--sombras). En `Couchcraft/run/completo` está instalada la 0.8.0.
 
 **Sin probar:** en la tele y con los mandos, con cuatro jugadores, con OpenGL y en una partida larga. Tampoco se han mirado una por una las criaturas que cambian de velocidad con la 0.7.0.
 
@@ -37,7 +37,7 @@ La primera columna es de otra tanda del mismo día. En una casa (90 FPS), en una
 
 ## Hasta aquí
 
-Las seis primeras versiones están en GitHub, cada una en su rama y con su tag. El envío a la GPU sigue en el hilo del juego.
+Todas las versiones están en GitHub, cada una en su rama y con su tag. En `main`, hasta la 0.6.0. El envío a la GPU sigue en el hilo del juego.
 
 - [x] 0.1.0 · Tiempo de CPU y fotograma, fases anidadas y vistas.
 - [x] 0.2.0 · Reutilización de índices y recorridos de renderizadores.
@@ -45,9 +45,9 @@ Las seis primeras versiones están en GitHub, cada una en su rama y con su tag. 
 - [x] 0.4.0 · Diagnóstico de fotogramas lentos.
 - [x] 0.5.0 · Objetos con texturas de 128x.
 - [x] 0.6.0 · Escribir objetos y animar criaturas sin repetir trabajo.
-- [x] 0.6.1 · Que se vea igual con todos los mods. Sin subir.
-- [x] 0.7.0 · Animar cada criatura una vez, y no dos. Sin subir.
-- [x] 0.8.0 · No preparar dos veces las criaturas para su sombra. Sin subir.
+- [x] 0.6.1 · Que se vea igual con todos los mods.
+- [x] 0.7.0 · Animar cada criatura una vez, y no dos.
+- [x] 0.8.0 · No preparar dos veces las criaturas para su sombra.
 
 [Mediciones de las tres primeras versiones](MEDIDAS.md) · [Ajustes](AJUSTES.md) · [Compatibilidad](MODS.md)
 

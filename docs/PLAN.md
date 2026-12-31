@@ -7,7 +7,7 @@
 **Se juega con la combinación completa de Couchcraft: 114 mods**, más Sodium, Iris y Complementary Unbound. El plan anterior estaba hecho con los siete principales. Con todos, entre 120 criaturas, a 4K y con dos
 jugadores, se va a **28 FPS con la gráfica al 32 %**: manda el procesador, y es lo que Cadencia puede aliviar.
 
-**`run/completo` no lleva Cadencia.** Con la 0.6.0 sube a 32, y al volver a ver las criaturas, de 31 a 43. Se puede instalar ya, con [un defecto pequeño](#061--con-todos-los-mods) que arregla la 0.6.1.
+**`run/completo` lleva la 0.8.0.** Con ella sube a 36, y al volver a ver las criaturas, de 31 a 46.
 
 | Qué hacer | Cuánto podría dar entre criaturas | Dónde |
 | --- | --- | --- |
