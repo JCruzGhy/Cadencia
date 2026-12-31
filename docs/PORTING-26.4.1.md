@@ -58,3 +58,25 @@ StagedVertexBuffer has one BufferBuilder open at a time. SimpleFeatureRenderPhas
 ## Entity Model Features
 
 EMFMath.getEntityVariable and setEntityVariable call variableMap on the creature for each variable. Its map depends on the creature, on whether it is a first-person hand and on EMFState.isInGui, and none of them changes inside ASMAnimationHandler.animateInnerNoLOD. Checked on 58.7 million calls among creatures: always the same map. Its mixin config is not required, so another version of the mod goes back to asking.
+
+### Animated twice
+
+LivingEntityRenderer.submit animates the creature before anything else (MixinLivingEntityRenderer.falseAnimation, through EMFModelPartRoot.animateNoPause), so that its layers and shadow know where things are. EMFModelPartWithState.render animates it again when ModelFeatureRenderer writes it. EMFModelPartRoot compares lastMobCountAnimatedOn with EMFManager.entityRenderCount to do it once, but since 26.4 the two happen in different phases and every other creature has been counted in between. With the whole combination: 1.65 ms and 1.62 ms per frame.
+
+ASMAnimationHandler keeps the last result of each creature by UUID for its level of detail, and animateInnerLOD applies it without working anything out. That is the way to reuse the first one. Animations that add frame_time to a variable advance on each run, so skipping one changes their speed: getFrameTime is the length of the frame and doesn't know how many times it is asked.
+
+EMFLODHandler never skips villagers, horses and blazes, and lets whoever draws share the timer and the result of a creature, so two players already share those that are more than animationLODDistance away. retainDetailOnLowFps multiplies the level of detail by FPS / 60 under 59 FPS: the slower the game, the more it animates.
+
+## Re:Animal
+
+Its ColoredGlow tints whatever is near a glow stick or a jellyfish: models in SubmitNodeCollection.submitModel, blocks in BlockModelFeatureRenderer.Submit.tintColor and items inside ItemFeatureRenderer.prepareMainSubmit. ItemWriter replaces the last one, so its tint is lost with a shader pack. tintAtPose gives -1 when there is no light around.
+
+## Losing the graphics card
+
+With the whole combination and a shader pack, entering a world sometimes ends in VK_ERROR_DEVICE_LOST or in "6s timeout reached when waiting for VK semaphore". Always in the first frames, within a second of Iris making its two 8192 atlases and Sodium starting its workers. Seen 2 times in about 40 games without Cadencia (2026-12-30 22:04, with Distant Horizons, and 2026-12-31 01:01, with another game open), and 2 in 7 with it (2026-12-31 11:54 and 11:59, alone). Never in 124 games with Cadencia and fewer mods. Windows logs nvlddmkm 153 for three of them, and for the last one also 13, "Class 0x5f2 Subchannel 0x0 Mismatch". The cause is not known. Driver 621.14, with the overlay of ASUS GPU Tweak loaded in the game.
+
+After any crash in a world the game can hang: Minecraft.emergencySave waits for the server, the server waits for Xaero's World Map (WorldDataHandler.onServerWorldUnload), and its thread waits for the render thread (BlockStateShortShapeCache.scheduleAndGet).
+
+## Other things that stop the game
+
+spark's background profiler, on by default, uses its Java engine on Windows: a thread dump every 10 ms, each one a safepoint. FramerateLimitTracker's 30 FPS after a minute without input also applies to the performance script, whose virtual controllers stay still.
