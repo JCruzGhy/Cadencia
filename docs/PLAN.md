@@ -11,15 +11,15 @@ jugadores, se va a **28 FPS con la gráfica al 32 %**: manda el procesador, y es
 
 | Qué hacer | Cuánto podría dar entre criaturas | Dónde |
 | --- | --- | --- |
-| 1. **Instalar lo que ya hay** | **Medido: 5 ms de 36. De 28 a 32 FPS** | Cadencia 0.6.1 |
-| 2. **Animar cada criatura una vez**, y no dos | 1,0 a 1,3 ms | Cadencia 0.7.0 |
+| 1. **Instalar lo que ya había** | **Hecho: 5 ms de 36. De 28 a 32 FPS** | Cadencia 0.6.1 |
+| 2. **Animar cada criatura una vez**, y no dos | **Hecho: 0,8 ms** | Cadencia 0.7.0 |
 | 3. **Cambiar de jugador más barato** | 1,0 a 1,3 ms. Más en una aldea | [Couchcraft](#fuera-de-cadencia) |
-| 4. **Sombras**: no elegir dos veces lo mismo | 1,0 a 1,5 ms | Cadencia 0.8.0 |
+| 4. **Sombras**: no preparar dos veces las criaturas | **Hecho: 0,5 ms** | Cadencia 0.8.0 |
 | 5. Repartir los modelos entre hilos | 2 a 3 ms, si sale bien | Después, y solo si hace falta |
 | 6. Tirones: pausas de Java | No sube la media. Quita parones de hasta 31 ms | Ajustes |
 
-**Adónde se llegaría**, sumando: unos 36 FPS entre criaturas con los cuatro primeros y unos 40 con el quinto. Al volver a verlas, unos 49 y unos 54. En una aldea, de 50 a poco más: la gráfica ya va al 85 %. Es una
-**estimación** salvo la primera fila, y se corrige en cada paso.
+**Adónde se llegaría**, sumando: **medido con la 0.8.0, 36 FPS entre criaturas y 46 al volver a verlas.** Con lo de Couchcraft, unos 37 y 49; con el quinto, unos 40 y 54, **estimados**. En una aldea, de 50 a poco más: la gráfica ya va al
+85 %.
 
 Se mantiene lo de siempre: el hilo que dibuja lee el mundo y habla con la gráfica, y **no se baja la calidad**. **EMF no se quita.** La situación está en [ESTADO](ESTADO.md), lo comprobado en [CAMBIOS](CAMBIOS.md) y
 los números en [MEDIDAS](MEDIDAS.md#con-todos-los-mods).
@@ -82,40 +82,23 @@ Con Cadencia 0.6.0 y todos los mods: 28,2 ms por fotograma. Cada muestra cuenta 
 | 0.4.0 | El diagnóstico de fotogramas lentos | Hecha |
 | 0.5.0 | Objetos: lados sencillos, y sin las caras de atrás | Hecha: 4,4 ms |
 | 0.6.0 | Escribir objetos y animar criaturas sin repetir trabajo | Hecha: 2,0 ms |
-| **0.6.1** | Que se vea igual con todos los mods | La luz de Re:Animal tiñe los objetos como sin Cadencia |
-| 0.7.0 | Animar cada criatura una vez | Baja al menos 0,8 ms, con las mismas animaciones y a la misma velocidad |
-| 0.8.0 | Sombras: no elegir ni extraer dos veces lo mismo | Baja al menos 1 ms, con las mismas sombras |
+| 0.6.1 | Que se vea igual con todos los mods | Hecha |
+| 0.7.0 | Animar cada criatura una vez | Hecha: 0,8 ms |
+| 0.8.0 | Sombras: no preparar dos veces las criaturas | Hecha: 0,5 ms. Se pedía 1, y [se queda igual](MEDIDAS.md#la-080-contra-la-060) |
 | Después | Repartir los modelos entre hilos | Sigue mandando el procesador, y una prueba corta sube al menos un 10 % |
 
 Quitar trabajo va antes que repartirlo: no necesita copias, esperas ni otro hilo.
 
-### 0.6.1 · Con todos los mods
+### 0.6.1, 0.7.0 y 0.8.0
 
-- [x] **Re:Animal tiñe los objetos** que están cerca de medusas y barras luminosas, dentro del método que Cadencia sustituye. Con shaders, ese tinte se perdía. Ahora, cuando hay una luz
-  suya cerca, el objeto se escribe por el camino de siempre. Con pruebas, y **sin ver todavía en el juego**.
-- [x] `-PmainMods` copia de `run/completo`.
-- [ ] Repetir la galería y `compatTest` con todos los mods.
-- [ ] **Las caídas al entrar en el mundo no son de Cadencia:** pasan también sin ella. Hay un error de Iris con Vulkan que las explica, arreglado en Couchcraft, en la rama `fix/iris-vulkan-0.8.2-beta.1`. **Falta demostrarlo jugando**, y ver
-  que con el arreglo no vuelven. [Lo que se sabe](PORTING-26.4.1.md#losing-the-graphics-card).
+Hechas y jugadas con el guion. Qué hacen y en qué cambiaron, en [CAMBIOS](CAMBIOS.md). Queda:
+
+- [ ] Verlas en la tele, en una partida de verdad.
+- [ ] Mirar ranas, slimes, pandas y el sniffer, que ahora se animan a la velocidad que escribió su autor.
+- [ ] **Idea, sin decidir:** con los dos jugadores juntos, animar una vez para las dos vistas. Quedan 2,0 ms, y EMF ya comparte entre ellos las criaturas de más de 20 bloques.
+- [ ] **Las caídas al entrar en el mundo no son de Cadencia:** pasan también sin ella. [Lo que se sabe](PORTING-26.4.1.md#losing-the-graphics-card).
 - [x] **Mipmaps:** una textura de 17 × 17 de Skniro's Furniture se los quita a todos los bloques. Devolverlos **no da FPS**, y las texturas pasan de 0,8 a unos 4 GB en la gráfica. Se deja así.
-- [x] **Una escena que espera a que el terreno esté hecho**, escrita y sin jugar. La de criaturas mide también la carga de un mundo nuevo, y por eso dos pasadas iguales cambian hasta 7 FPS.
-
-### 0.7.0 · Animar una vez
-
-EMF anima cada criatura **dos veces en cada vista**: al apuntarla y al dibujarla. Lo mismo en las sombras. De los 3,3 ms, 1,65 son de la primera y 1,62 de la segunda. El mod intenta evitarlo, pero su control es de cuando
-Minecraft hacía las dos cosas seguidas.
-
-- [ ] Contar en una partida cuántas veces la segunda sale igual que la primera, como se hizo con las variables en la 0.6.0.
-- [ ] Guardar lo que da la primera y ponerlo en la segunda, solo en la misma vista, pasada y fotograma.
-- [ ] **El riesgo:** hay animaciones que suman tiempo cada vez que se ejecutan. Hoy avanzan de más, y al quitar la repetición podrían ir más lentas. Comparar la velocidad con vídeo, criatura por criatura.
-- [ ] Medirlo en la escena `turns`.
-- [ ] Idea, solo si lo anterior va bien: con los dos jugadores juntos, animar una vez para las dos vistas. EMF ya comparte entre ellos las criaturas de más de 20 bloques.
-
-### 0.8.0 · Sombras
-
-- [ ] Extraer criaturas cuesta 1,1 ms en las sombras, y ya se había hecho para la imagen. Reutilizar las que salen en las dos.
-- [ ] Elegir terreno, 1,1 ms, de ellos 0,6 en recorrerlo. Con el sol y el jugador quietos la lista no cambia.
-- [ ] **Nunca** quitar la sombra de algo que se ve.
+- [x] **La lista de terreno de las sombras**, 1,0 ms: no se reutiliza, porque cambia en cuanto se gira la cámara.
 
 ### Después · Modelos entre hilos
 

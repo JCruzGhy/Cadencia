@@ -242,3 +242,22 @@ En los doce segundos de la aldea, sin grabar, en tres pasadas:
 | El medidor de spark, apagado | 0 | |
 
 Grabando con JFR, las de spark llegan a 323 ms y 31 ms seguidos: esa cifra no vale para una partida normal.
+
+## La 0.8.0 contra la 0.6.0
+
+31 de diciembre de 2026, con todos los mods. Dos jugadores a 3840 × 2160, tres pasadas de cada una, alternadas y sin grabar. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | 0.6.0 | 33,1 (31 a 36) | 30,2 | 50,5 | 70,5 | 36 % |
+| | **0.8.0** | **36,3** (32 a 39) | **27,6** | 42,9 | 61,2 | 39 % |
+| Al volver a verlas | 0.6.0 | 43,6 (42 a 45) | 22,9 | 29,0 | 35,4 | 47 % |
+| | **0.8.0** | **46,3** (44 a 50) | **21,6** | 28,1 | 35,6 | 50 % |
+
+- **Al volver a verlas baja 1,3 ms**, lo mismo que se ve en las grabaciones: 0,8 de animar y 0,5 de las sombras.
+- **Entre criaturas las pasadas se solapan**: esa escena mide también la carga del mundo. No hay que fiarse de los 2,6 ms.
+
+**Cada una por separado**, escena `turns` a 1920 × 1080, 8 turnos de segundo y medio: ninguna, 16,9 ms; todas, 14,0. Sobre lo que ya había en la 0.6.0, animar una vez ahorra 0,50 ± 0,28 y las sombras 0,17 ± 0,23. El margen es grande: con
+todos los mods hay más ruido que cuando se midió la 0.6.0.
+
+**Menos de lo que se pedía** en el plan, 0,8 y 1,0 ms. Se quedan porque el ahorro se ve igual en la grabación y en los FPS, no cambian la imagen y son poco código.

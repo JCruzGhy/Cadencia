@@ -2,6 +2,33 @@
 
 Qué se ha ido resolviendo en cada versión, cómo funciona y cómo se comprobó. Lo que falta está en [ESTADO.md](ESTADO.md).
 
+## 0.8.0-beta.1 · Sombras
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Criaturas para la sombra | Iris volvía a preparar cada criatura para su sombra, en el mismo instante en que Minecraft ya lo había hecho para la imagen. Ahora usa lo mismo. Las que solo proyectan sombra, sin verse, se preparan como siempre | [ExtractedCreaturesTest](../src/test/java/dev/cadencia/render/ExtractedCreaturesTest.java). La galería `creatures`, siete tandas: las diferencias son las de dos fotos iguales |
+
+De 0,93 a 0,43 ms. **Distinto del plan:** no se reutiliza la lista de terreno de las sombras. Depende de hacia dónde mira el jugador, así que solo valdría estando quieto y sin girar la cámara.
+
+## 0.7.0-beta.1 · Animar una vez
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| Una animación por vista | EMF anima cada criatura al apuntarla, para colocar lo que lleva puesto, y otra vez al dibujarla. La primera se guarda en el estado de esa criatura, que es nuevo en cada vista, sombra y fotograma, y la segunda vez solo se coloca | [AnimationResultsTest](../src/test/java/dev/cadencia/compat/entity_model_features/AnimationResultsTest.java). Diez escenas animando las dos veces y comparando cada pieza: iguales en 327.273 de 327.552 |
+
+De 2,83 a 2,01 ms. No cambia la velocidad de las animaciones: el paquete Fresh Animations ya se protege de ejecutarse dos veces en un fotograma. Solo unas quince fórmulas suyas no lo hacen, de ranas, slimes, pandas y el sniffer. Esas
+iban al doble y ahora van como las escribió su autor. **No se han mirado esas criaturas una por una.**
+
+Se apaga, como lo demás que se reutiliza, con `-Dcadencia.disableReuse=true`.
+
+## 0.6.1-beta.1 · Con todos los mods
+
+| Mejora | Cómo funciona | Comprobación |
+| --- | --- | --- |
+| La luz de Re:Animal | Tiñe los objetos cerca de sus medusas y barras luminosas, dentro del método que Cadencia sustituye con shaders. Los que toca esa luz se escriben por el camino de siempre | [GlowLightTest](../src/test/java/dev/cadencia/compat/reanimal/GlowLightTest.java). La galería de noche, antes y después |
+| Manchas oscuras en los cantos | Iris completa cada cara con sus cuatro esquinas, y tiene que saltarse el último vértice cuando Sodium escribe muchos de golpe. Lo buscaba por un nombre viejo. Un objeto escrito esquina a esquina tras otro escrito de golpe salía mal iluminado, y los siguientes también. **Ya pasaba en la 0.6.0** con los objetos reflejados | [FacesAfterSodiumTest](../src/test/java/dev/cadencia/compat/iris/FacesAfterSodiumTest.java), que falla sin el arreglo, y la galería de noche |
+| Pruebas | Las escenas esperan a que el terreno esté hecho, y `-PmainMods` copia los 114 mods de `run/completo` | Jugado |
+
 ## 0.6.0-beta.1 · No recalcular
 
 Nada de esto cambia la imagen: se escribe lo mismo con menos trabajo.

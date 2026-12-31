@@ -69,13 +69,23 @@ EMFLODHandler never skips villagers, horses and blazes, and lets whoever draws s
 
 ## Re:Animal
 
-Its ColoredGlow tints whatever is near a glow stick or a jellyfish: models in SubmitNodeCollection.submitModel, blocks in BlockModelFeatureRenderer.Submit.tintColor and items inside ItemFeatureRenderer.prepareMainSubmit. ItemWriter replaces the last one, so its tint is lost with a shader pack. tintAtPose gives -1 when there is no light around.
+Its ColoredGlow tints whatever is near a glow stick or a jellyfish: models in SubmitNodeCollection.submitModel, blocks in BlockModelFeatureRenderer.Submit.tintColor and items inside ItemFeatureRenderer.prepareMainSubmit. ItemWriter replaces the last one, so those are written the old way when tintAtPose gives anything but -1.
+
+## Faces written one by one after others at once
+
+MixinBufferBuilder, in Iris, counts vertices in endLastVertex to complete each face with its normal, tangent and middle, and skips one after Sodium has pushed several. It raises that flag at the end of a method called push, with require = 0, and Sodium 0.9.4 calls it sodium$push. BufferBuilderMixin raises it there. Without it, whatever is written corner by corner after a push in the same builder is a vertex off, and so is all that follows.
+
+## Shadows of creatures
+
+ShadowRenderer.extractVisibleEntities calls EntityRenderDispatcher.extractEntity again, inside LevelRenderer.render, with the partial tick that LevelExtractor.extractVisibleEntities used in GameRenderer.extract. Of all the renderers and models of the game, only BabyDonkeyModel writes to the state while drawing, and always the same. The own player is not in the picture in first person, so it is extracted for its shadow.
 
 ## Losing the graphics card
 
 With the whole combination and a shader pack, entering a world sometimes ends in VK_ERROR_DEVICE_LOST or in "6s timeout reached when waiting for VK semaphore". Always in the first frames, within a second of Iris making its two 8192 atlases and Sodium starting its workers. Seen 3 times in 48 games without Cadencia and 3 in 10 with it, too few to say that it makes it more frequent. Never in 124 games with Cadencia and fewer mods. Driver 621.14.
 
-The likely cause is in Iris 1.12.5. VulkanSamplerHeap.Frame.write skips a descriptor when it equals the last one written in its place, and it compares views by their handle. The driver reuses the handles of destroyed views, and Minecraft destroys them between submissions, so a new texture can be taken for the old one and its descriptor is left pointing at what is gone. VulkanRenderPassCache does forget its framebuffers when a view is destroyed. Couchcraft clears what is remembered at each submission (VulkanSamplerHeapFrameMixin, branch fix/iris-vulkan-0.8.2-beta.1). A test reproduces the skipped write; that this is what stops the graphics card is still to be seen in the game.
+The cause is not known. Iris 1.12.5 has a mistake that could be it. VulkanSamplerHeap.Frame.write skips a descriptor when it equals the last one written in its place, and it compares views by their handle. The driver reuses the handles of destroyed views, and Minecraft destroys them between submissions, so a new texture can be taken for the old one and its descriptor is left pointing at what is gone. VulkanRenderPassCache does forget its framebuffers when a view is destroyed. Couchcraft clears what is remembered at each submission (VulkanSamplerHeapFrameMixin, branch fix/iris-vulkan-0.8.2-beta.1). A test reproduces the skipped write. None of the 22 games played since has failed, 15 of them with that change, after restarting the computer. 13 counted those mistakes and saw none.
+
+Where it stops: both timeouts show the end of a pass named Terrain, and ShadowRenderer gives that name to the three it draws. What comes next is the mipmaps of the shadow maps and the shadowcomp programs, which in Complementary work out colored light. COLORED_LIGHTING is at 192. Turning it off would be the next thing to try.
 
 After any crash in a world the game can hang: Minecraft.emergencySave waits for the server, the server waits for Xaero's World Map (WorldDataHandler.onServerWorldUnload), and its thread waits for the render thread (BlockStateShortShapeCache.scheduleAndGet).
 

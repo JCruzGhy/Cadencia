@@ -1,27 +1,24 @@
 # Estado de Cadencia
 
-**0.6.0-beta.1** · Minecraft 26.4.1 · Ramas `feat/0.6.1` y `feat/0.7.0` · 31 de diciembre de 2026
+**0.8.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.8.0`, sobre `feat/0.7.0` y `feat/0.6.1` · 31 de diciembre de 2026
 
 **Meta** · Reducir el tiempo del hilo de renderizado sin cambiar la imagen ni mezclar vistas. [Plan](PLAN.md) · [Cambios](CAMBIOS.md)
 
 ## Con todos los mods
 
-La combinación completa de Couchcraft, 114 mods, había bajado mucho los FPS. **No lleva Cadencia, y con ella recupera parte.** Dos jugadores a 4K:
+La combinación completa de Couchcraft, 114 mods, había bajado mucho los FPS. **Con Cadencia recupera parte.** Dos jugadores a 4K:
 
-| | Sin Cadencia | Con la 0.6.0 |
-| --- | ---: | ---: |
-| Entre criaturas | 28 FPS | **32** |
-| Al volver a verlas | 31 | **43** |
-| En una aldea | 49 | 50. Manda la gráfica |
+| | Sin Cadencia | 0.6.0 | **0.8.0** |
+| --- | ---: | ---: | ---: |
+| Entre criaturas | 28 FPS | 33 | **36** |
+| Al volver a verlas | 31 | 44 | **46** |
+| En una aldea | 49 | 50 | Sin medir. Manda la gráfica |
 
-Ningún mod tiene la culpa: se van sumando. [De dónde sale](PLAN.md#de-dónde-sale-la-regresión) y [lo medido](MEDIDAS.md#con-todos-los-mods). El [plan](PLAN.md) está rehecho para este montaje.
+Ningún mod tiene la culpa: se van sumando. [De dónde sale](PLAN.md#de-dónde-sale-la-regresión) y [lo medido](MEDIDAS.md#la-080-contra-la-060).
 
-La 0.6.0 está instalada en `Couchcraft/run/completo` desde el 31 de diciembre, con el medidor de spark apagado.
+**La 0.6.1, la 0.7.0 y la 0.8.0, hechas** y jugadas con el guion: [qué hacen](CAMBIOS.md#080-beta1--sombras). En `Couchcraft/run/completo` está instalada la 0.6.0. **Por decidir:** cambiarla por la 0.8.0.
 
-**La 0.6.1 y la 0.7.0 están escritas y pasan sus pruebas, pero no se han jugado.** Antes hay que cerrar [lo que cuelga el juego al entrar en el mundo](PORTING-26.4.1.md#losing-the-graphics-card), que no es de Cadencia. Después:
-
-- [ ] 0.6.1: la galería con una barra luminosa, sin el arreglo y con él. `run/trial.sh`.
-- [ ] 0.7.0: animar las dos veces y comparar cada pieza, con lo que hay en `run/check-070`. Luego la escena `turns` y mirar las criaturas en movimiento.
+**Sin probar:** en la tele y con los mandos, con cuatro jugadores, con OpenGL y en una partida larga. Tampoco se han mirado una por una las criaturas que cambian de velocidad con la 0.7.0.
 
 ## La 0.6.0, hecha
 
@@ -48,9 +45,9 @@ Las seis primeras versiones están en GitHub, cada una en su rama y con su tag. 
 - [x] 0.4.0 · Diagnóstico de fotogramas lentos.
 - [x] 0.5.0 · Objetos con texturas de 128x.
 - [x] 0.6.0 · Escribir objetos y animar criaturas sin repetir trabajo.
-- [ ] 0.6.1 · [Con todos los mods](PLAN.md#061--con-todos-los-mods). Es lo siguiente.
-- [ ] 0.7.0 · [Animar cada criatura una vez](PLAN.md#070--animar-una-vez), y no dos.
-- [ ] 0.8.0 · [Sombras](PLAN.md#080--sombras).
+- [x] 0.6.1 · Que se vea igual con todos los mods. Sin subir.
+- [x] 0.7.0 · Animar cada criatura una vez, y no dos. Sin subir.
+- [x] 0.8.0 · No preparar dos veces las criaturas para su sombra. Sin subir.
 
 [Mediciones de las tres primeras versiones](MEDIDAS.md) · [Ajustes](AJUSTES.md) · [Compatibilidad](MODS.md)
 
@@ -65,6 +62,5 @@ Las seis primeras versiones están en GitHub, cada una en su rama y con su tag. 
 ## Pendiente
 
 - [ ] Las [pausas de Java](PLAN.md#sin-versión--ajustes), que es lo que queda para los tirones. Los ajustes de EMF, medidos: no se notan.
-- [ ] `-PmainMods` copia ya de `run/completo`. Comprobado que compila y que copia, sin jugar ninguna partida así.
 - [ ] Buscar la causa de los picos de 87 y 90 ms con `SLOWEST` y `gc.log`.
 - [ ] Comparaciones largas en el salón, con cuatro jugadores y con OpenGL.
