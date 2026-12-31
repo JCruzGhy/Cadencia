@@ -91,13 +91,14 @@ Quitar trabajo va antes que repartirlo: no necesita copias, esperas ni otro hilo
 
 ### 0.6.1 · Con todos los mods
 
-- [ ] **Re:Animal tiñe los objetos** que están cerca de medusas y barras luminosas, dentro del método que Cadencia sustituye. Con shaders, ese tinte se pierde. Visto en el código, sin comprobar jugando. Cuando haya una luz
-  suya cerca, escribir el objeto por el camino de siempre.
+- [x] **Re:Animal tiñe los objetos** que están cerca de medusas y barras luminosas, dentro del método que Cadencia sustituye. Con shaders, ese tinte se perdía. Ahora, cuando hay una luz
+  suya cerca, el objeto se escribe por el camino de siempre. Con pruebas, y **sin ver todavía en el juego**.
 - [x] `-PmainMods` copia de `run/completo`.
 - [ ] Repetir la galería y `compatTest` con todos los mods.
-- [ ] **Las caídas al entrar en el mundo no las causa Cadencia**, porque ya pasaban sin ella: 2 en unas 40 partidas con todos los mods. Con ella, 2 en 7. Son pocas para saber si las hace más frecuentes. Para salir de
-  dudas, entrar diez veces con ella y diez sin ella, alternando. [Lo que se sabe](PORTING-26.4.1.md#losing-the-graphics-card).
-- [ ] **Una escena que espere a que el terreno esté hecho.** La de criaturas mide también la carga de un mundo nuevo, y por eso dos pasadas iguales cambian hasta 7 FPS.
+- [ ] **Las caídas al entrar en el mundo no son de Cadencia:** pasan también sin ella. Hay un error de Iris con Vulkan que las explica, arreglado en Couchcraft, en la rama `fix/iris-vulkan`. **Falta demostrarlo jugando**, y ver
+  que con el arreglo no vuelven. [Lo que se sabe](PORTING-26.4.1.md#losing-the-graphics-card).
+- [x] **Mipmaps:** una textura de 17 × 17 de Skniro's Furniture se los quita a todos los bloques. Devolverlos **no da FPS**, y las texturas pasan de 0,8 a unos 4 GB en la gráfica. Se deja así.
+- [x] **Una escena que espera a que el terreno esté hecho**, escrita y sin jugar. La de criaturas mide también la carga de un mundo nuevo, y por eso dos pasadas iguales cambian hasta 7 FPS.
 
 ### 0.7.0 · Animar una vez
 

@@ -1,6 +1,6 @@
 # Estado de Cadencia
 
-**0.6.0-beta.1** · Minecraft 26.4.1 · Rama `feat/0.6.1` · 31 de diciembre de 2026
+**0.6.0-beta.1** · Minecraft 26.4.1 · Ramas `feat/0.6.1` y `feat/0.7.0` · 31 de diciembre de 2026
 
 **Meta** · Reducir el tiempo del hilo de renderizado sin cambiar la imagen ni mezclar vistas. [Plan](PLAN.md) · [Cambios](CAMBIOS.md)
 
@@ -16,7 +16,12 @@ La combinación completa de Couchcraft, 114 mods, había bajado mucho los FPS. *
 
 Ningún mod tiene la culpa: se van sumando. [De dónde sale](PLAN.md#de-dónde-sale-la-regresión) y [lo medido](MEDIDAS.md#con-todos-los-mods). El [plan](PLAN.md) está rehecho para este montaje.
 
-**Por decidir:** instalar Cadencia en `Couchcraft/run/completo` y apagar el medidor de spark.
+La 0.6.0 está instalada en `Couchcraft/run/completo` desde el 31 de diciembre, con el medidor de spark apagado.
+
+**La 0.6.1 y la 0.7.0 están escritas y pasan sus pruebas, pero no se han jugado.** Antes hay que cerrar [lo que cuelga el juego al entrar en el mundo](PORTING-26.4.1.md#losing-the-graphics-card), que no es de Cadencia. Después:
+
+- [ ] 0.6.1: la galería con una barra luminosa, sin el arreglo y con él. `run/trial.sh`.
+- [ ] 0.7.0: animar las dos veces y comparar cada pieza, con lo que hay en `run/check-070`. Luego la escena `turns` y mirar las criaturas en movimiento.
 
 ## La 0.6.0, hecha
 
