@@ -13,12 +13,12 @@ jugadores, se va a **28 FPS con la gráfica al 32 %**: manda el procesador, y es
 | --- | --- | --- |
 | 1. **Instalar lo que ya había** | **Hecho: 5 ms de 36. De 28 a 32 FPS** | Cadencia 0.6.1 |
 | 2. **Animar cada criatura una vez**, y no dos | **Hecho: 0,8 ms** | Cadencia 0.7.0 |
-| 3. **Cambiar de jugador más barato** | 1,0 a 1,3 ms. Más en una aldea | [Couchcraft](#fuera-de-cadencia) |
+| 3. **Cambiar de jugador más barato** | **Hecho: 0,6 ms.** Algo más en una aldea | [Couchcraft](#fuera-de-cadencia) |
 | 4. **Sombras**: no preparar dos veces las criaturas | **Hecho: 0,5 ms** | Cadencia 0.8.0 |
 | 5. Repartir los modelos entre hilos | 2 a 3 ms, si sale bien | Después, y solo si hace falta |
 | 6. Tirones: pausas de Java | No sube la media. Quita parones de hasta 31 ms | Ajustes |
 
-**Adónde se llegaría**, sumando: **medido con la 0.8.0, 36 FPS entre criaturas y 46 al volver a verlas.** Con lo de Couchcraft, unos 37 y 49; con el quinto, unos 40 y 54, **estimados**. En una aldea, de 50 a poco más: la gráfica ya va al
+**Adónde se llegaría**, sumando: **medido con la 0.8.0, 36 FPS entre criaturas y 46 al volver a verlas.** Con lo de Couchcraft, unos 37 y 47, y con el quinto, unos 40 y 52, **estimados**. En una aldea, de 50 a poco más: la gráfica ya va al
 85 %.
 
 Se mantiene lo de siempre: el hilo que dibuja lee el mundo y habla con la gráfica, y **no se baja la calidad**. **EMF no se quita.** La situación está en [ESTADO](ESTADO.md), lo comprobado en [CAMBIOS](CAMBIOS.md) y
@@ -118,8 +118,7 @@ Medidos con Cadencia y todos los mods, una pasada de cada uno. **Ninguno se nota
 
 ## Fuera de Cadencia
 
-- **Couchcraft: cambiar de jugador, 1,5 ms.** Cada vez que atiende a un jugador, guarda y pone lo que una docena de mods tiene apuntado de él. Más de la mitad de las veces es por un paquete que recibe el invitado. Dos arreglos que se
-  suman: atender juntos los paquetes seguidos del mismo, y leer esos campos de forma directa, porque ahora Java usa su camino lento.
+- **Couchcraft: cambiar de jugador. Hecho**, en su rama `feat/player-swap-0.8.2-beta.1`: de 0,94 a 0,34 ms al volver a ver las criaturas. [Cómo](../../Couchcraft/docs/PORTING-26.4.1.md#what-changing-player-costs-2026-12-31).
 - **Xaero: 1,6 ms entre los dos mapas.** 1,0 es escribir el terreno nuevo, y baja en cuanto la zona está vista. Más el radar de criaturas, 0,2. No se toca.
 
 ## Lo que se descarta
