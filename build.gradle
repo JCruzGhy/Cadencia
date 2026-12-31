@@ -21,7 +21,7 @@ sourceSets {
 	}
 }
 
-// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/iris. Never in it.
+// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/completo. Never in it.
 def trialFolder = project.hasProperty("mainMods") ? "run/main" : "run/automated"
 
 loom {
@@ -142,14 +142,14 @@ if (project.hasProperty("trial")) {
 		}
 	}
 	if (project.hasProperty("mainMods")) {
-		def copies = ["mods", "config", "resourcepacks", "shaderpacks"].collect { folder ->
+		def copies = ["mods", "config", "defaultconfigs", "resourcepacks", "shaderpacks"].collect { folder ->
 			tasks.register("copyMain${folder.capitalize()}", Sync) {
-				from "../Couchcraft/run/iris/$folder"
+				from "../Couchcraft/run/completo/$folder"
 				into "$trialFolder/$folder"
 			}
 		}
 		copies << tasks.register("copyMainOptions", Copy) {
-			from "../Couchcraft/run/iris/options.txt"
+			from "../Couchcraft/run/completo/options.txt"
 			into trialFolder
 		}
 		tasks.named("runClient") { dependsOn copies }
