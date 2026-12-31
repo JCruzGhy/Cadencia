@@ -28,6 +28,7 @@ final class TurnsScenes extends Steps {
 		);
 		this.at(1_200L, "a crowd that stands still", TurnsScenes::gather);
 		this.at(1_000L, "wait for it", () -> Harness.holdUntilStable("the crowd", 90_000L));
+		this.at(50L, "wait for the terrain", () -> Harness.holdUntil("the terrain", 180_000L, PerformanceSuite::isTerrainBuilt));
 		for (Turn turn : turns) {
 			this.at(WARM_UP / turns.size(), "warm up with " + turn.name(), () -> use(turn));
 		}

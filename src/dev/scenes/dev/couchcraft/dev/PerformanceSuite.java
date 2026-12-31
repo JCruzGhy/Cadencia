@@ -84,8 +84,14 @@ final class PerformanceSuite extends Suite {
 
 	private void settle(final String name) {
 		this.at(500L, "wait for " + name, () -> Harness.holdUntilStable(name, 90_000L));
+		// A new world is built for minutes around whoever arrives, on many threads, and that is not what is measured.
+		this.at(50L, "wait for the terrain", () -> Harness.holdUntil("the terrain", 180_000L, PerformanceSuite::isTerrainBuilt));
 		// Stationary virtual pads do not reset Minecraft’s 60-second inactivity timer.
 		this.at(50L, "start an active sample", () -> Minecraft.getInstance().getFramerateLimitTracker().onInputReceived());
+	}
+
+	static boolean isTerrainBuilt() {
+		return Players.is(0, game -> game.levelRenderer.hasRenderedAllSections()) && Players.is(1, game -> game.levelRenderer.hasRenderedAllSections());
 	}
 
 	private void scene(final String name) {
