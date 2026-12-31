@@ -58,3 +58,37 @@ StagedVertexBuffer has one BufferBuilder open at a time. SimpleFeatureRenderPhas
 ## Entity Model Features
 
 EMFMath.getEntityVariable and setEntityVariable call variableMap on the creature for each variable. Its map depends on the creature, on whether it is a first-person hand and on EMFState.isInGui, and none of them changes inside ASMAnimationHandler.animateInnerNoLOD. Checked on 58.7 million calls among creatures: always the same map. Its mixin config is not required, so another version of the mod goes back to asking.
+
+### Animated twice
+
+LivingEntityRenderer.submit animates the creature before anything else (MixinLivingEntityRenderer.falseAnimation, through EMFModelPartRoot.animateNoPause), so that its layers and shadow know where things are. EMFModelPartWithState.render animates it again when ModelFeatureRenderer writes it. EMFModelPartRoot compares lastMobCountAnimatedOn with EMFManager.entityRenderCount to do it once, but since 26.4 the two happen in different phases and every other creature has been counted in between. With the whole combination: 1.65 ms and 1.62 ms per frame.
+
+ASMAnimationHandler keeps the last result of each creature by UUID for its level of detail, and animateInnerLOD applies it without working anything out. That is the way to reuse the first one. Animations that add frame_time to a variable advance on each run, so skipping one changes their speed: getFrameTime is the length of the frame and doesn't know how many times it is asked.
+
+EMFLODHandler never skips villagers, horses and blazes, and lets whoever draws share the timer and the result of a creature, so two players already share those that are more than animationLODDistance away. retainDetailOnLowFps multiplies the level of detail by FPS / 60 under 59 FPS: the slower the game, the more it animates.
+
+## Re:Animal
+
+Its ColoredGlow tints whatever is near a glow stick or a jellyfish: models in SubmitNodeCollection.submitModel, blocks in BlockModelFeatureRenderer.Submit.tintColor and items inside ItemFeatureRenderer.prepareMainSubmit. ItemWriter replaces the last one, so those are written the old way when tintAtPose gives anything but -1.
+
+## Faces written one by one after others at once
+
+MixinBufferBuilder, in Iris, counts vertices in endLastVertex to complete each face with its normal, tangent and middle, and skips one after Sodium has pushed several. It raises that flag at the end of a method called push, with require = 0, and Sodium 0.9.4 calls it sodium$push. BufferBuilderMixin raises it there. Without it, whatever is written corner by corner after a push in the same builder is a vertex off, and so is all that follows.
+
+## Shadows of creatures
+
+ShadowRenderer.extractVisibleEntities calls EntityRenderDispatcher.extractEntity again, inside LevelRenderer.render, with the partial tick that LevelExtractor.extractVisibleEntities used in GameRenderer.extract. Of all the renderers and models of the game, only BabyDonkeyModel writes to the state while drawing, and always the same. The own player is not in the picture in first person, so it is extracted for its shadow.
+
+## Losing the graphics card
+
+With the whole combination and a shader pack, entering a world sometimes ends in VK_ERROR_DEVICE_LOST or in "6s timeout reached when waiting for VK semaphore". Always in the first frames, within a second of Iris making its two 8192 atlases and Sodium starting its workers. Seen 3 times in 48 games without Cadencia and 3 in 10 with it, too few to say that it makes it more frequent. Never in 124 games with Cadencia and fewer mods. Driver 621.14.
+
+The cause is not known. Iris 1.12.5 has a mistake that could be it. VulkanSamplerHeap.Frame.write skips a descriptor when it equals the last one written in its place, and it compares views by their handle. The driver reuses the handles of destroyed views, and Minecraft destroys them between submissions, so a new texture can be taken for the old one and its descriptor is left pointing at what is gone. VulkanRenderPassCache does forget its framebuffers when a view is destroyed. Couchcraft clears what is remembered at each submission (VulkanSamplerHeapFrameMixin, branch fix/iris-vulkan-0.8.2-beta.1). A test reproduces the skipped write. None of the 22 games played since has failed, 15 of them with that change, after restarting the computer. 13 counted those mistakes and saw none.
+
+Where it stops: both timeouts show the end of a pass named Terrain, and ShadowRenderer gives that name to the three it draws. What comes next is the mipmaps of the shadow maps and the shadowcomp programs, which in Complementary work out colored light. COLORED_LIGHTING is at 192. Turning it off would be the next thing to try.
+
+After any crash in a world the game can hang: Minecraft.emergencySave waits for the server, the server waits for Xaero's World Map (WorldDataHandler.onServerWorldUnload), and its thread waits for the render thread (BlockStateShortShapeCache.scheduleAndGet).
+
+## Other things that stop the game
+
+spark's background profiler, on by default, uses its Java engine on Windows: a thread dump every 10 ms, each one a safepoint. FramerateLimitTracker's 30 FPS after a minute without input also applies to the performance script, whose virtual controllers stay still.

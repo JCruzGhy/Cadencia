@@ -11,7 +11,7 @@ import net.minecraft.core.BlockPos;
 
 /**
  * The same items at eight distances with time stopped, photographed as Minecraft draws them and with simpler sides, two times by turns.
- * What differs between two of the same kind is not Cadencia's doing.
+ * What differs between two of the same kind is not Cadencia's doing. With Re:Animal, a glow stick lies among the nearest ones.
  */
 final class GalleryScenes extends Steps {
 	private static final List<String> ITEMS = List.of("diamond_sword", "beef", "apple", "string", "fishing_rod", "leather_chestplate", "potion", "bow");
@@ -38,6 +38,11 @@ final class GalleryScenes extends Steps {
 			this.pictures("plain", 1_000L);
 			this.at(100L, "with shaders", () -> IrisControl.setEnabled(true));
 			this.pictures("shaders", 3_000L);
+			if (FabricLoader.getInstance().isModLoaded("reanimal")) {
+				// By day its light is not seen.
+				this.at(100L, "night falls", () -> Harness.command("time set midnight"));
+				this.pictures("glow", 3_000L);
+			}
 		} else {
 			this.pictures("plain", 1_000L);
 			this.at(100L, "reload the resources", () -> {
@@ -86,6 +91,11 @@ final class GalleryScenes extends Steps {
 					i % 2 == 0 ? "ground" : "fixed"
 				));
 			}
+		}
+
+		if (FabricLoader.getInstance().isModLoaded("reanimal")) {
+			BlockPos light = Arena.at(1, 1, START + 5);
+			Harness.command("summon reanimal:glow_stick " + light.getX() + " " + light.getY() + " " + light.getZ() + " {Item:{id:\"reanimal:glow_stick_magenta\",count:1}}");
 		}
 
 		Arena.teleport(0, 0.5, 0.0, START + 0.5, 0.5, EYES, 0.5);

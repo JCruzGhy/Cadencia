@@ -5,7 +5,9 @@ public final class AnimationSwitch {
 	private AnimationSwitch() {
 	}
 
-	public static void use(final boolean remember) {
-		AnimationVariables.enabled = remember;
+	/** @param variables whether they are asked for once in each animation. @param results whether each one runs once in each view */
+	public static void use(final boolean variables, final boolean results) {
+		AnimationVariables.enabled = variables;
+		AnimationResults.enabled = results;
 	}
 }

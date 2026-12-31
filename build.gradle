@@ -21,7 +21,7 @@ sourceSets {
 	}
 }
 
-// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/iris. Never in it.
+// ./gradlew runClient -PmainMods -> with a copy of the mods, packs and settings that are played, from Couchcraft/run/completo. Never in it.
 def trialFolder = project.hasProperty("mainMods") ? "run/main" : "run/automated"
 
 loom {
@@ -53,7 +53,7 @@ loom {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
 			}
 			if (project.hasProperty("itemScenes")) {
-				// home, gallery, turns, or alone: the gallery for one player.
+				// home, gallery, creatures, turns, or alone: the gallery for one player.
 				vmArg "-Dcadencia.itemScenes=${project.property('itemScenes')}"
 			}
 			if (project.hasProperty("fullItems")) {
@@ -105,6 +105,9 @@ def supportedMods = [
 	"maven.modrinth:fabric-api:${project.fabric_api_version}",
 	"maven.modrinth:entity-model-features:${project.emf_version}",
 	"maven.modrinth:entitytexturefeatures:${project.etf_version}",
+	"maven.modrinth:re-animal:${project.reanimal_version}",
+	"maven.modrinth:geckolib:${project.geckolib_version}",
+	"maven.modrinth:shatterbyte-lib:${project.shatterbyte_lib_version}",
 ]
 
 if (project.hasProperty("itemScenes") && !project.hasProperty("scenes")) {
@@ -142,14 +145,21 @@ if (project.hasProperty("trial")) {
 		}
 	}
 	if (project.hasProperty("mainMods")) {
-		def copies = ["mods", "config", "resourcepacks", "shaderpacks"].collect { folder ->
+		def copies = ["mods", "config", "defaultconfigs", "resourcepacks", "shaderpacks"].collect { folder ->
 			tasks.register("copyMain${folder.capitalize()}", Sync) {
-				from "../Couchcraft/run/iris/$folder"
+				from "../Couchcraft/run/completo/$folder"
+				// The one that is played. This trial brings its own.
+				exclude "cadencia-*.jar"
 				into "$trialFolder/$folder"
+				if (folder == "config") {
+					// Windows doesn't let a hidden file be written over, and Euphoria Patches has one.
+					def last = file("$trialFolder/$folder")
+					doFirst { last.deleteDir() }
+				}
 			}
 		}
 		copies << tasks.register("copyMainOptions", Copy) {
-			from "../Couchcraft/run/iris/options.txt"
+			from "../Couchcraft/run/completo/options.txt"
 			into trialFolder
 		}
 		tasks.named("runClient") { dependsOn copies }
@@ -174,6 +184,8 @@ dependencies {
 	// The animations of creatures: dev.cadencia.compat.entity_model_features. It needs the other to compile.
 	compileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
 	compileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
+	// The light of its glow sticks and jellyfish: dev.cadencia.compat.reanimal.
+	compileOnly "maven.modrinth:re-animal:${project.reanimal_version}"
 
 	// ./gradlew runClient -PwithIris  -> dev client with Sodium + Iris, to test compat without Prism.
 	// ./gradlew runClient -PwithSodium -> Sodium alone.
@@ -190,6 +202,7 @@ dependencies {
 	testImplementation sourceSets.tools.output
 	// Only the compat tests use them, and only compatTest has them installed.
 	testCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	testCompileOnly "maven.modrinth:iris:${project.iris_version}"
 	testCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
 	testCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 

@@ -198,3 +198,66 @@ El margen de las animaciones, comparando turno con turno, es de ± 0,1 ms.
 ### La imagen
 
 Galería con todo encendido y todo apagado. Sin shaders y de cerca, cero píxeles distintos. Con shaders, 155 y 132 píxeles cambian más de 32 niveles, y 109 entre dos fotos iguales.
+
+## Con todos los mods
+
+31 de diciembre de 2026. Los 114 mods de `Couchcraft/run/completo`, con sus paquetes y ajustes, en una copia y en un mundo nuevo cada vez. Dos jugadores a 3840 × 2160, Vulkan, distancia 16. Partida `performance`, doce segundos por escena, de una en una y alternadas.
+
+| FPS | Pasadas | Entre criaturas | Al volver a verlas | En una aldea |
+| --- | ---: | ---: | ---: | ---: |
+| Sin Cadencia | 3 | **27,7** (25,6 a 30,5) | **30,8** (24,5 a 35,1) | **48,8** (dos iguales) |
+| Con la 0.6.0 | 5 | **32,2** (28,6 a 35,4) | **42,9** (40,7 a 45,3) | **50,5** (48,2 a 52,6) |
+| Milisegundos que baja | | 5,0 | 9,9 | 0,7 |
+| Gráfica, sin y con | | 32 y 35 % | 33 y 47 % | 84 y 85 % |
+
+- **Entre criaturas, las pasadas se solapan:** la peor con Cadencia da menos que la mejor sin ella. Al volver a verlas no hay duda.
+- **Tres de las cinco llevaban además un ajuste** de los de abajo. No se nota ninguno, así que se cuentan juntas.
+- **Dos sin Cadencia y una con ella son sin grabar.** Las demás llevan JFR, que cuesta algo.
+- **En la aldea se quitaron dos pasadas**, una de cada: Minecraft baja a 30 FPS al minuto sin tocar nada, y los mandos virtuales quietos no cuentan. Con mandos de verdad no pasa.
+- **La primera escena mide también la carga del mundo.** Mientras dura, los hilos que preparan terreno no paran, y va bajando: de 38 a 21 en medio minuto. De ahí tanta diferencia entre pasadas.
+
+El reparto del tiempo está en el [plan](PLAN.md#de-dónde-sale-la-regresión). Sale de dos grabaciones con todos los mods, sin Cadencia (27,1 FPS) y con ella (35,4), y de la del día 30 con los principales.
+
+### Los ajustes, uno a uno
+
+Con Cadencia, una pasada de cada uno, grabada. Cada fila lleva también lo de la anterior, menos la última, que parte de la segunda.
+
+| | Entre criaturas | Al volver a verlas | Aldea | Animar criaturas, en las dos primeras |
+| --- | ---: | ---: | ---: | ---: |
+| Sin tocar nada, 2 pasadas | 34,3 | 42,4 | 50,9 | 3,3 y 2,8 ms |
+| spark sin medir de fondo, y EMF sin `retainDetailOnLowFps` | 29,9 | 43,5 | 50,4 | 3,1 y 2,5 |
+| Y animar menos desde 10 bloques | 34,0 | 41,0 | 48,2 | 2,7 y 2,2 |
+| `entityDistanceScaling` en 1, en vez de 2 | 28,6 | 45,3 | 52,6 | 3,2 y 2,4 |
+
+**Ninguno se nota en los FPS:** cambian menos que dos pasadas iguales.
+
+### Lo que Java se para
+
+En los doce segundos de la aldea, sin grabar, en tres pasadas:
+
+| | Total | La más larga |
+| --- | ---: | ---: |
+| Liberar memoria | 256 a 270 ms | 23 a 31 ms |
+| El medidor de spark, 100 veces por segundo | 139 a 146 ms | 7 a 11 ms |
+| El medidor de spark, apagado | 0 | |
+
+Grabando con JFR, las de spark llegan a 323 ms y 31 ms seguidos: esa cifra no vale para una partida normal.
+
+## La 0.8.0 contra la 0.6.0
+
+31 de diciembre de 2026, con todos los mods. Dos jugadores a 3840 × 2160, tres pasadas de cada una, alternadas y sin grabar. Tiempos en milisegundos.
+
+| Escena | | FPS | Media | p95 | p99 | GPU |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Entre criaturas | 0.6.0 | 33,1 (31 a 36) | 30,2 | 50,5 | 70,5 | 36 % |
+| | **0.8.0** | **36,3** (32 a 39) | **27,6** | 42,9 | 61,2 | 39 % |
+| Al volver a verlas | 0.6.0 | 43,6 (42 a 45) | 22,9 | 29,0 | 35,4 | 47 % |
+| | **0.8.0** | **46,3** (44 a 50) | **21,6** | 28,1 | 35,6 | 50 % |
+
+- **Al volver a verlas baja 1,3 ms**, lo mismo que se ve en las grabaciones: 0,8 de animar y 0,5 de las sombras.
+- **Entre criaturas las pasadas se solapan**: esa escena mide también la carga del mundo. No hay que fiarse de los 2,6 ms.
+
+**Cada una por separado**, escena `turns` a 1920 × 1080, 8 turnos de segundo y medio: ninguna, 16,9 ms; todas, 14,0. Sobre lo que ya había en la 0.6.0, animar una vez ahorra 0,50 ± 0,28 y las sombras 0,17 ± 0,23. El margen es grande: con
+todos los mods hay más ruido que cuando se midió la 0.6.0.
+
+**Menos de lo que se pedía** en el plan, 0,8 y 1,0 ms. Se quedan porque el ahorro se ve igual en la grabación y en los FPS, no cambian la imagen y son poco código.
