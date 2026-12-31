@@ -95,7 +95,7 @@ Quitar trabajo va antes que repartirlo: no necesita copias, esperas ni otro hilo
   suya cerca, el objeto se escribe por el camino de siempre. Con pruebas, y **sin ver todavía en el juego**.
 - [x] `-PmainMods` copia de `run/completo`.
 - [ ] Repetir la galería y `compatTest` con todos los mods.
-- [ ] **Las caídas al entrar en el mundo no son de Cadencia:** pasan también sin ella. Hay un error de Iris con Vulkan que las explica, arreglado en Couchcraft, en la rama `fix/iris-vulkan`. **Falta demostrarlo jugando**, y ver
+- [ ] **Las caídas al entrar en el mundo no son de Cadencia:** pasan también sin ella. Hay un error de Iris con Vulkan que las explica, arreglado en Couchcraft, en la rama `fix/iris-vulkan-0.8.2-beta.1`. **Falta demostrarlo jugando**, y ver
   que con el arreglo no vuelven. [Lo que se sabe](PORTING-26.4.1.md#losing-the-graphics-card).
 - [x] **Mipmaps:** una textura de 17 × 17 de Skniro's Furniture se los quita a todos los bloques. Devolverlos **no da FPS**, y las texturas pasan de 0,8 a unos 4 GB en la gráfica. Se deja así.
 - [x] **Una escena que espera a que el terreno esté hecho**, escrita y sin jugar. La de criaturas mide también la carga de un mundo nuevo, y por eso dos pasadas iguales cambian hasta 7 FPS.
