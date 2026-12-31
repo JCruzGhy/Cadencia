@@ -38,6 +38,11 @@ final class GalleryScenes extends Steps {
 			this.pictures("plain", 1_000L);
 			this.at(100L, "with shaders", () -> IrisControl.setEnabled(true));
 			this.pictures("shaders", 3_000L);
+			if (FabricLoader.getInstance().isModLoaded("reanimal")) {
+				// By day its light is not seen.
+				this.at(100L, "night falls", () -> Harness.command("time set midnight"));
+				this.pictures("glow", 3_000L);
+			}
 		} else {
 			this.pictures("plain", 1_000L);
 			this.at(100L, "reload the resources", () -> {
