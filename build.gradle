@@ -151,6 +151,11 @@ if (project.hasProperty("trial")) {
 				// The one that is played. This trial brings its own.
 				exclude "cadencia-*.jar"
 				into "$trialFolder/$folder"
+				if (folder == "config") {
+					// Windows doesn't let a hidden file be written over, and Euphoria Patches has one.
+					def last = file("$trialFolder/$folder")
+					doFirst { last.deleteDir() }
+				}
 			}
 		}
 		copies << tasks.register("copyMainOptions", Copy) {
@@ -197,6 +202,7 @@ dependencies {
 	testImplementation sourceSets.tools.output
 	// Only the compat tests use them, and only compatTest has them installed.
 	testCompileOnly "maven.modrinth:sodium:${project.sodium_version}"
+	testCompileOnly "maven.modrinth:iris:${project.iris_version}"
 	testCompileOnly "maven.modrinth:entity-model-features:${project.emf_version}"
 	testCompileOnly "maven.modrinth:entitytexturefeatures:${project.etf_version}"
 

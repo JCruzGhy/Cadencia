@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,10 +40,16 @@ class MixinApplicationTest {
 		for (String target : mixin.targets()) {
 			List<MethodNode> existing = methodsOf(target);
 			for (String wanted : mixin.methods()) {
-				boolean found = existing.stream().anyMatch(method -> wanted.equals(method.name) || wanted.equals(method.name + method.desc));
+				boolean found = existing.stream().anyMatch(method -> wanted.equals(method.name) || wanted.equals(method.name + method.desc))
+					|| isAddedByAnotherMod(target, wanted);
 				assertTrue(found, target + " has no method " + wanted);
 			}
 		}
+	}
+
+	private static boolean isAddedByAnotherMod(final String className, final String method) {
+		Class<?> changed = assertDoesNotThrow(() -> Class.forName(className, false, GAME), className);
+		return Arrays.stream(changed.getDeclaredMethods()).anyMatch(existing -> existing.getName().equals(method));
 	}
 
 	private static List<MethodNode> methodsOf(final String className) throws IOException {

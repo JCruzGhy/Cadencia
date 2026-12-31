@@ -6,6 +6,6 @@
 	"description": "Client frame profiling and render preparation for single and split-screen play.",
 	"license": "MIT",
 	"environment": "client",
-	"mixins": ["cadencia.mixins.json", "cadencia.compat.entity_model_features.mixins.json"],
+	"mixins": ["cadencia.mixins.json", "cadencia.compat.iris.mixins.json", "cadencia.compat.entity_model_features.mixins.json"],
 	"depends": {"fabricloader": ">=0.20.1", "minecraft": "26.4.1", "java": ">=25"}
 }
