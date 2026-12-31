@@ -3,6 +3,6 @@
 	"package": "dev.cadencia.compat.iris.mixin",
 	"plugin": "dev.cadencia.compat.CompatMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
-	"client": ["BufferBuilderMixin"],
+	"client": ["BufferBuilderMixin", "ShadowRendererMixin"],
 	"injectors": {"defaultRequire": 0}
 }

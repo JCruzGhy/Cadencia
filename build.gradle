@@ -53,7 +53,7 @@ loom {
 				vmArg "-Dcadencia.workers=${project.property('workers')}"
 			}
 			if (project.hasProperty("itemScenes")) {
-				// home, gallery, turns, or alone: the gallery for one player.
+				// home, gallery, creatures, turns, or alone: the gallery for one player.
 				vmArg "-Dcadencia.itemScenes=${project.property('itemScenes')}"
 			}
 			if (project.hasProperty("fullItems")) {

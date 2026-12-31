@@ -15,8 +15,8 @@ public final class TrialLog {
 		List<String> scenes = switch (args[2]) {
 			case "scenes" -> List.of("empty", "farm", "village", "storage", "forest", "rain", "combat", "explosions", "warm-creatures", "dimensions");
 			case "home" -> List.of("house", "ranch");
-			case "gallery", "alone" -> List.of();
-			case "turns" -> List.of("turns-none", "turns-items", "turns-animations", "turns-once", "turns-all");
+			case "gallery", "alone", "creatures" -> List.of();
+			case "turns" -> List.of("turns-none", "turns-items", "turns-animations", "turns-once", "turns-shadows", "turns-all");
 			default -> List.of("creatures", "flying-together", "flying-apart");
 		};
 		for (String scene : scenes) {

@@ -45,6 +45,7 @@ final class PerformanceSuite extends Suite {
 			}
 			case "gallery" -> this.include(new GalleryScenes(2));
 			case "turns" -> this.include(new TurnsScenes());
+			case "creatures" -> this.include(new CreatureScenes());
 			default -> this.everywhere();
 		}
 	}

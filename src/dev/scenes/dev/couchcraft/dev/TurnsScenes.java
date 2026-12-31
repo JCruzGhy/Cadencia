@@ -3,6 +3,7 @@ package dev.couchcraft.dev;
 import dev.cadencia.compat.FastItemsSwitch;
 import dev.cadencia.compat.entity_model_features.AnimationSwitch;
 import dev.cadencia.item.SimplerItems;
+import dev.cadencia.render.ShadowsSwitch;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 
@@ -18,14 +19,14 @@ final class TurnsScenes extends Steps {
 	/** Java compiles what it runs often, so the first seconds are slower whatever is on. */
 	private static final long WARM_UP = 15_000L;
 
-	private record Turn(String name, boolean items, boolean variables, boolean results) {
+	private record Turn(String name, boolean items, boolean variables, boolean results, boolean shadows) {
 	}
 
 	@Override
 	void write() {
 		List<Turn> turns = List.of(
-			new Turn("none", false, false, false), new Turn("items", true, false, false), new Turn("animations", false, true, false),
-			new Turn("once", false, true, true), new Turn("all", true, true, true)
+			new Turn("none", false, false, false, false), new Turn("items", true, false, false, false), new Turn("animations", false, true, false, false),
+			new Turn("once", false, true, true, false), new Turn("shadows", false, true, true, true), new Turn("all", true, true, true, true)
 		);
 		this.at(1_200L, "a crowd that stands still", TurnsScenes::gather);
 		this.at(1_000L, "wait for it", () -> Harness.holdUntilStable("the crowd", 90_000L));
@@ -51,9 +52,10 @@ final class TurnsScenes extends Steps {
 		SimplerItems.group(turn.items());
 		FastItemsSwitch.use(turn.items());
 		AnimationSwitch.use(turn.variables(), turn.results());
+		ShadowsSwitch.use(turn.shadows());
 	}
 
-	private static void gather() {
+	static void gather() {
 		Arena.clear();
 		for (int i = 0; i < 120; i++) {
 			Arena.summon(ANIMALS.get(i % ANIMALS.size()), i % 12 * 3 - 17, 0, i / 12 * 3 - 15, "NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[" + i * 37 + "f,0f]");
